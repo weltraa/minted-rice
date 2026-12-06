@@ -14,7 +14,7 @@ created by **NOiiRE** ([@noiireism](https://x.com/noiireism)).
   <img
     src='./cursors/Isla-Coleman-NEET/preview.gif'
     width='528'
-    alt='Isla Coleman NEET Preview'
+    alt='Isla Coleman NEET cursor preview'
   >
 </div>
 
@@ -64,3 +64,20 @@ Splash art for *League of Legends*, created by **Marie Magny**
 > 'Teamfight Tactics', 'Legends of Runeterra', 'Riftbound',
 > 'League of Legends: Wild Rift', 'Wild Rift', and '2XKO' are trademarks or
 > registered trademarks of Riot Games, Inc.
+
+### Glare.
+
+A portrait study of light by **Zary-CZ**, published in 2018.
+
+<div align='center'>
+  <img
+    src='./wallpapers/glare.jpg'
+    width='528'
+    alt='Close-up of blue-green eyes with a band of sunlight across the face'
+  >
+</div>
+
+* Artist: Zary-CZ
+  * DeviantArt: <https://www.deviantart.com/zary-cz>
+  * Instagram: <https://www.instagram.com/zarydoesart/>
+  * Original artwork: <https://www.deviantart.com/zary-cz/art/Glare.-734993991>
