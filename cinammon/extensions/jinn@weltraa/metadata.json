@@ -1,0 +1,11 @@
+{
+  "uuid": "jinn@weltraa",
+  "name": "Jinn",
+  "version": "1.0.0",
+  "description": "A magic-lamp-style minimize and restore window animation",
+  "author": "weltraa",
+  "url": "https://github.com/weltraa/jinn",
+  "cinnamon-version": [
+    "6.6"
+  ]
+}
