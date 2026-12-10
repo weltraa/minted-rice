@@ -1,0 +1,74 @@
+/* Keep Cinnamon's native panels, accessibility controls and keyboard styles. */
+@import url("file:///usr/share/cinnamon-screensaver/cinnamon-screensaver.css");
+
+/* Cinnamon allocates a WallpaperStack per monitor behind its unlock dialog. */
+window.csstage > overlay > widget > stack {
+  background-color: #182434;
+  /* An existing theme installation may predate the generated blur. */
+  background-image: image(url("lock-background.jpg"), url("lock-source.jpg"));
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+window.csstage > overlay > widget > stack > image {
+  opacity: 0;
+}
+
+.csstage .clock,
+.csstage .unlockbox {
+  color: #f3f7fb;
+  text-shadow: 0 1px 4px rgba(9, 17, 30, 0.75);
+}
+
+.csstage .unlockbox {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.csstage .faceimage {
+  border: 2px solid rgba(255, 255, 255, 0.70);
+  border-radius: 50%;
+}
+
+.csstage .passwordentry,
+.csstage .transparentbutton {
+  color: white;
+  background-image: none;
+  background-color: rgba(27, 42, 60, 0.82);
+  border: 1px solid rgba(240, 248, 255, 0.68);
+  border-radius: 22px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.12);
+  text-shadow: none;
+}
+
+.csstage .passwordentry {
+  font-size: 16px;
+  padding: 7px 13px;
+}
+
+.csstage .transparentbutton {
+  padding: 7px;
+}
+
+.csstage .passwordentry:focus,
+.csstage .transparentbutton:focus {
+  border-color: white;
+  box-shadow: 0 0 0 2px rgba(154, 208, 255, 0.78);
+}
+
+.csstage .transparentbutton:hover {
+  background-color: rgba(69, 88, 110, 0.9);
+}
+
+.csstage .auth-message,
+.csstage .caps-message {
+  color: #ffdbc5;
+  font-size: 15px;
+}
+
+.csstage .toppanel {
+  color: white;
+  background-color: rgba(18, 31, 47, 0.65);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+}

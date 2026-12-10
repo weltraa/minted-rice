@@ -1,0 +1,35 @@
+/* Muffin draws the shadow around server-decorated windows. A blurred GTK
+   shadow here offsets the X11 client from its frame on the first map. */
+window.ssd decoration {
+  border: 0;
+  border-radius: 6px 6px 2px 2px;
+  box-shadow: 0 0 0 1px #7194a8;
+}
+
+window.ssd decoration:backdrop {
+  box-shadow: 0 0 0 1px #99a9b4;
+}
+
+window.csd:not(.popup) > decoration {
+  border: 1px solid #7194a8;
+  border-radius: 6px 6px 2px 2px;
+  box-shadow: inset 0 0 0 1px alpha(white, 0.42),
+              0 4px 12px alpha(#102735, 0.32);
+}
+
+window.csd:not(.popup) > decoration:backdrop {
+  border-color: #99a9b4;
+  box-shadow: inset 0 0 0 1px transparent, 0 4px 12px alpha(#102735, 0.18);
+}
+
+window.ssd decoration.maximized,
+window.ssd.maximized > decoration, window.ssd.fullscreen > decoration,
+window.ssd.tiled > decoration, window.csd.maximized > decoration,
+window.csd.fullscreen > decoration, window.csd.tiled > decoration,
+window.ssd.maximized > decoration:backdrop, window.ssd.fullscreen > decoration:backdrop,
+window.ssd.tiled > decoration:backdrop, window.csd.maximized > decoration:backdrop,
+window.csd.fullscreen > decoration:backdrop, window.csd.tiled > decoration:backdrop {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
