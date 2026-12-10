@@ -46,12 +46,13 @@ own:
   stylesheet, recolored from [Mint-L-Dark-Aqua][mint-l-url] for GTK 3 and
   from [GTK's Default theme][gtk-url] for GTK 4, which keeps their GPL.
 
-Each GTK version starts from `gtk.css`, or `gtk-dark.css` for apps that ask
+GTK 3 and GTK 4 start from `gtk.css`, or `gtk-dark.css` for apps that ask
 for a dark look, which loads the base first and the glass controls on top.
 
-AeroAqua doesn't style GTK 2 apps, window borders or the Cinnamon desktop
-yet: those keep the theme they have. Apps built with libadwaita ignore GTK
-themes altogether.
+GTK 2 uses the Murrine controls in `gtk-2.0`. Cinnamon loads the panel and
+menu from `cinnamon`, and Muffin uses the window borders in `gtk-3.24`.
+Mint 22.3's native libadwaita apps read the light and dark styles in
+`libadwaita-1.5`.
 
 <p align='right'>(<a href='#readme-top'>back to top</a>)</p>
 
