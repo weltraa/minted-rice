@@ -1,7 +1,15 @@
+<a id='readme-top'></a>
+
+<div align='center'>
+  <h3>Minted Rice</h3>
+</div>
+
 ## Acknowledgments
 
 The visual assets bundled in this repository were created by their respective
 authors and are credited below. All rights remain with the original owners.
+
+<p align='right'>(<a href='#readme-top'>back to top</a>)</p>
 
 ## Cursors
 
@@ -22,6 +30,8 @@ created by **NOiiRE** ([@noiireism](https://x.com/noiireism)).
   * X/Twitter: <https://x.com/noiireism>
   * Ko-fi: <https://ko-fi.com/noiire/>
 * Source: <https://ko-fi.com/s/244702432f>
+
+<p align='right'>(<a href='#readme-top'>back to top</a>)</p>
 
 ## Icons
 
@@ -73,6 +83,8 @@ GTK theme.
 > or endorsed by Microsoft Corporation or Apple Inc. Its Windows 7 and Aqua
 > artwork recreates designs owned by those companies.
 
+<p align='right'>(<a href='#readme-top'>back to top</a>)</p>
+
 ## Themes
 
 ### AeroAqua
@@ -86,6 +98,8 @@ kept under their licenses. Its glass controls on top of them are its own.
 * **GTK's Default theme**, for GTK 4, by **The GTK Team**
   * Source: <https://gitlab.gnome.org/GNOME/gtk>
   * License: LGPL-2.1-or-later
+
+<p align='right'>(<a href='#readme-top'>back to top</a>)</p>
 
 ## Wallpapers
 
@@ -145,3 +159,5 @@ A portrait study of light by **Zary-CZ**, published in 2018.
   * DeviantArt: <https://www.deviantart.com/zary-cz>
   * Instagram: <https://www.instagram.com/zarydoesart/>
   * Original artwork: <https://www.deviantart.com/zary-cz/art/Glare.-734993991>
+
+<p align='right'>(<a href='#readme-top'>back to top</a>)</p>
