@@ -23,6 +23,45 @@ created by **NOiiRE** ([@noiireism](https://x.com/noiireism)).
   * Ko-fi: <https://ko-fi.com/noiire/>
 * Source: <https://ko-fi.com/s/244702432f>
 
+## Icons
+
+### AeroAqua
+
+Windows 7 folders and places, with the Aqua window buttons of Mac OS X
+Leopard, by the **B00merang Project**
+([B00merang-Project](https://github.com/B00merang-Project)).
+
+<div align='center'>
+  <img
+    src='./icons/AeroAqua/128x128/places/folder.png'
+    width='128'
+    alt='Windows 7 folder icon'
+  >
+  <img
+    src='./themes/AeroAqua/gtk-3.0/assets/aqua/close-normal.png'
+    width='40'
+    alt='Aqua close button'
+  >
+</div>
+
+* Artists: B00merang Project
+  * GitHub: <https://github.com/B00merang-Project>
+  * Website: <https://b00merang-project.github.io>
+* Sources:
+  * Windows 7: <https://github.com/B00merang-Artwork/Windows-7>
+  * OS X Leopard: <https://github.com/B00merang-Project/OS-X-Leopard>
+
+**Trademarks**
+
+> Microsoft and Windows are trademarks of the Microsoft group of companies.
+> Apple, Aqua, Mac, macOS and OS X are trademarks of Apple Inc., registered in
+> the U.S. and other countries and regions. All other trademarks are the
+> property of their respective owners.
+>
+> AeroAqua is an independent project. It is not affiliated with, sponsored by
+> or endorsed by Microsoft Corporation or Apple Inc. Its Windows 7 and Aqua
+> artwork recreates designs owned by those companies.
+
 ## Wallpapers
 
 ### Snow Moon Morgana

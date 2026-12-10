@@ -1,0 +1,26 @@
+[Icon Theme]
+Name=AeroAqua
+Comment=Windows 7 folders and places for the AeroAqua theme
+Inherits=Mint-Y-Sand,Adwaita,hicolor
+Example=folder
+Directories=16x16/places,32x32/places,48x48/places,128x128/places
+
+[16x16/places]
+Context=Places
+Size=16
+Type=Fixed
+
+[32x32/places]
+Context=Places
+Size=32
+Type=Fixed
+
+[48x48/places]
+Context=Places
+Size=48
+Type=Fixed
+
+[128x128/places]
+Context=Places
+Size=128
+Type=Fixed
