@@ -1,0 +1,49 @@
+[Plymouth Theme]
+Name=Minted Cube
+Description=A three-by-three cube drawn in white outlines, turning one layer at a time
+ModuleName=two-step
+
+[two-step]
+ImageDir=/usr/share/plymouth/themes/minted-cube
+HorizontalAlignment=.5
+VerticalAlignment=.5
+BackgroundStartColor=0x101010
+BackgroundEndColor=0x101010
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.5
+ProgressBarBackgroundColor=0x454545
+ProgressBarForegroundColor=0xeeeeee
+MessageBelowAnimation=true
+
+[boot-up]
+UseFirmwareBackground=false
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+UseProgressBar=true
+ProgressBarShowPercentComplete=true
+Title=Installing updates
+SubTitle=Keep the computer powered on
+
+[system-upgrade]
+UseProgressBar=true
+ProgressBarShowPercentComplete=true
+Title=Upgrading the system
+SubTitle=Keep the computer powered on
+
+[firmware-upgrade]
+UseProgressBar=true
+ProgressBarShowPercentComplete=true
+Title=Updating firmware
+SubTitle=Keep the computer powered on
+
+[system-reset]
+UseProgressBar=true
+ProgressBarShowPercentComplete=true
+Title=Resetting the system
