@@ -132,6 +132,7 @@ var launcherSwaps = map[string]string{
 
 type step struct {
 	name      string
+	kept      string   // Reason the whole group is excluded from this run.
 	packages  []string // includes dependents and newly orphaned packages
 	installs  []string // replacements required by APT
 	files     []string // paths owned before the purge
@@ -153,19 +154,24 @@ func Debloat(wiz *Wizard) error {
 		return errors.New("home folder unknown: fetch it first")
 	}
 
+	LogStep("Prepare recovery archives for debloat")
 	steps, err := planDebloat(home)
 	if err != nil {
 		return err
 	}
-	if !slices.ContainsFunc(steps, step.hasWork) {
-		fmt.Fprintln(out, " -> nothing left to debloat")
-		return nil
+	for _, s := range steps {
+		if s.kept != "" {
+			active.current.Kept = append(active.current.Kept, s.name)
+		}
 	}
 	err = wiz.pause(
 		func() error { return confirmPlan(steps, home, wiz.AssumeYes) },
 	)
 	if err != nil {
 		return err
+	}
+	if !slices.ContainsFunc(steps, step.hasWork) {
+		return nil
 	}
 	if err := wiz.askSudo(); err != nil {
 		return err
@@ -177,6 +183,9 @@ func Debloat(wiz *Wizard) error {
 
 	var purged, added []string
 	for _, s := range steps {
+		if s.kept != "" {
+			continue
+		}
 		added = append(added, s.installs...)
 		if err := s.run(home, purged, added); err != nil {
 			return fmt.Errorf("debloat %s: %w", s.name, err)
@@ -195,38 +204,150 @@ func planDebloat(home string) ([]step, error) {
 	if err != nil {
 		return nil, err
 	}
+	inventory, err := packageInventory()
+	if err != nil {
+		return nil, err
+	}
+	dir, err := journalArtifactDir()
+	if err != nil {
+		return nil, err
+	}
+	snapshots, err := os.MkdirTemp(dir, "snapshot-")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(snapshots)
+	archives := make(map[string]string)
+	active.current.archives = archives
 
-	var steps []step
-	var gone, added []string
-	for _, name := range manifesto {
-		s := step{name: name}
-		family, err := sourceFamily(name)
-		if err != nil {
-			return nil, err
-		}
-		for _, pkg := range traces[name].packages {
-			if installed(pkg) {
-				family = append(family, pkg)
+	kept := make(map[string]string)
+	protected := make(map[string]bool)
+replan:
+	for {
+		var steps []step
+		var gone, added []string
+		for _, name := range manifesto {
+			if reason := kept[name]; reason != "" {
+				steps = append(steps, step{name: name, kept: reason})
+				continue
 			}
-		}
-		if family = without(family, keepPackages); len(family) > 0 {
-			pkgs := slices.Concat(gone, family)
-			plan, err := apt.purgePlan(pkgs, keepPackages)
+			s, family, err := apt.debloatStep(name, gone, added)
 			if err != nil {
 				return nil, fmt.Errorf("plan %s: %w", name, err)
 			}
-			s.packages = without(plan.removed, gone, apt.orphans)
-			s.installs = without(plan.installed, added)
-			slices.Sort(s.packages)
+			changes := slices.Concat(s.packages, s.installs)
+			if name == "gnome-terminal" && len(s.packages) > 0 &&
+				!installed("kitty") {
+				kitty, err := simulate("install", "--no-remove",
+					"--no-install-recommends", "kitty")
+				if err != nil {
+					return nil, err
+				}
+				changes = append(changes, kitty.installed...)
+			}
+			for _, pkg := range changes {
+				if protected[pkg] {
+					s.kept = pkg + " belongs to a retained group"
+					break
+				}
+			}
+			if s.kept == "" {
+				err = stageDebloatArchives(dir, snapshots,
+					changes, inventory, archives)
+				if errors.Is(err, errArchiveUnavailable) {
+					s.kept = err.Error()
+				} else if err != nil {
+					return nil, err
+				}
+			}
+			if s.kept != "" {
+				kept[name] = s.kept
+				for _, pkg := range slices.Concat(family, s.packages) {
+					protected[pkg] = true
+				}
+				// An earlier purge may also remove this group's apps.
+				for _, pkg := range slices.Concat(gone, added) {
+					if protected[pkg] {
+						continue replan
+					}
+				}
+				steps = append(steps, step{name: name, kept: s.kept})
+				continue
+			}
 			gone = append(gone, s.packages...)
 			added = append(added, s.installs...)
+			if err := s.inspect(home); err != nil {
+				return nil, fmt.Errorf("plan %s: %w", name, err)
+			}
+			steps = append(steps, s)
 		}
-		if err := s.inspect(home); err != nil {
-			return nil, fmt.Errorf("plan %s: %w", name, err)
-		}
-		steps = append(steps, s)
+		return steps, nil
 	}
-	return steps, nil
+}
+
+func (apt *aptState) debloatStep(
+	name string, gone, added []string,
+) (step, []string, error) {
+	s := step{name: name}
+	family, err := sourceFamily(name)
+	if err != nil {
+		return s, nil, err
+	}
+	for _, pkg := range traces[name].packages {
+		if installed(pkg) {
+			family = append(family, pkg)
+		}
+	}
+	family = without(family, keepPackages)
+	if len(family) == 0 {
+		return s, family, nil
+	}
+	plan, err := apt.purgePlan(slices.Concat(gone, family), keepPackages)
+	if err != nil {
+		return s, nil, err
+	}
+	s.packages = without(plan.removed, gone, apt.orphans)
+	s.installs = without(plan.installed, added)
+	slices.Sort(s.packages)
+	return s, family, nil
+}
+
+func stageDebloatArchives(
+	dir, snapshots string,
+	packages []string,
+	inventory map[string]packageBefore,
+	archives map[string]string,
+) error {
+	var staged []string
+	for _, pkg := range packages {
+		state, ok := inventory[pkg]
+		if !ok || state.Status == "not-installed" {
+			continue
+		}
+		if state.Status != "installed" && state.Status != "config-files" {
+			return fmt.Errorf("repair %s's dpkg state (%s) first",
+				pkg, state.Status)
+		}
+		key := state.exactPackage()
+		if archives[key] != "" {
+			continue
+		}
+		digest, err := retainPackage(dir, state, snapshots)
+		if err != nil {
+			// An excluded group will never consume these archives.
+			for _, key := range staged {
+				path := filepath.Join(dir, archives[key]+".deb")
+				if e := os.Remove(path); e != nil {
+					return e
+				}
+				delete(archives, key)
+			}
+			return err
+		}
+		archives[key] = digest
+		staged = append(staged, key)
+	}
+	return nil
 }
 
 // Open applications can lose work or recreate settings during cleanup.
@@ -334,6 +455,10 @@ func launchersIn(paths []string, dir string) []string {
 
 func confirmPlan(steps []step, home string, assumeYes bool) error {
 	for _, s := range steps {
+		if s.kept != "" {
+			fmt.Fprintf(out, " -> keep %s: %s\n", s.name, s.kept)
+			continue
+		}
 		if !s.hasWork() {
 			continue
 		}
@@ -354,6 +479,10 @@ func confirmPlan(steps []step, home string, assumeYes bool) error {
 			)
 		}
 		printItems("reset", s.dconf...)
+	}
+	if !slices.ContainsFunc(steps, step.hasWork) {
+		fmt.Fprintln(out, " -> no recoverable changes to apply")
+		return nil
 	}
 	if assumeYes {
 		return nil

@@ -31,8 +31,10 @@ type change struct {
 	Component string
 	Phase     string
 	Actions   []undoAction
-	Committed bool `json:",omitempty"`
-	RootFiles bool `json:",omitempty"`
+	Committed bool              `json:",omitempty"`
+	RootFiles bool              `json:",omitempty"`
+	Kept      []string          `json:",omitempty"`
+	archives  map[string]string // Exact versions staged for this component.
 }
 
 type journal struct {

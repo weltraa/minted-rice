@@ -116,7 +116,7 @@ func recordPackagePlan(plan aptPlan, explicit []string, localDeb string) error {
 		switch state.Status {
 		case "installed", "config-files":
 			if state.Changed {
-				state.Archive, err = retainPackage(dir, state)
+				state.Archive, err = recoveryArchive(dir, state)
 				if err != nil {
 					return err
 				}
@@ -171,7 +171,29 @@ func recordPackagePlan(plan aptPlan, explicit []string, localDeb string) error {
 	)
 }
 
-func retainPackage(dir string, state packageBefore) (string, error) {
+var errArchiveUnavailable = errors.New("installed archive unavailable")
+
+func (s packageBefore) exactPackage() string {
+	base, _, _ := strings.Cut(s.Name, ":")
+	return base + ":" + s.Arch + "=" + s.Version
+}
+
+func recoveryArchive(dir string, state packageBefore) (string, error) {
+	digest := active.current.archives[state.exactPackage()]
+	if digest != "" {
+		path := filepath.Join(dir, digest+".deb")
+		return digest, verifyFileSHA256(path, digest)
+	}
+	if active.current.archives != nil {
+		return "", fmt.Errorf("package state changed since preflight: %s",
+			state.exactPackage())
+	}
+	return retainPackage(dir, state, "")
+}
+
+func retainPackage(
+	dir string, state packageBefore, snapshots string,
+) (string, error) {
 	base, _, _ := strings.Cut(state.Name, ":")
 	matches, err := filepath.Glob(
 		"/var/cache/apt/archives/" + base + "_*.deb",
@@ -192,35 +214,14 @@ func retainPackage(dir string, state packageBefore) (string, error) {
 		}
 	}
 	if source == "" {
-		cmd := exec.Command(
-			"apt-get",
-			"download",
-			base+":"+state.Arch+"="+state.Version,
-		)
-		cmd.Dir = temp
-		if err := run(cmd); err != nil {
-			return "", fmt.Errorf(
-				"cannot retain %s %s for recovery before changing it: %w",
-				state.Name,
-				state.Version,
-				err,
-			)
+		source, err = fetchRecoveryDeb(temp, snapshots, base, state)
+		if err != nil {
+			return "", err
 		}
-		files, err := filepath.Glob(filepath.Join(temp, "*.deb"))
-		if err != nil || len(files) != 1 ||
-			!matchesPackage(
-				files[0],
-				base,
-				state.Arch,
-				state.Version,
-			) {
-			return "", fmt.Errorf(
-				"could not verify the recovery archive for %s %s",
-				state.Name,
-				state.Version,
-			)
+		if !matchesPackage(source, base, state.Arch, state.Version) {
+			return "", fmt.Errorf("unexpected recovery archive for %s",
+				state.exactPackage())
 		}
-		source = files[0]
 	}
 	input, err := os.Open(source)
 	if err != nil {
@@ -260,6 +261,39 @@ func retainPackage(dir string, state packageBefore) (string, error) {
 	}
 	defer parent.Close()
 	return digest, parent.Sync()
+}
+
+func fetchRecoveryDeb(
+	temp, snapshots, base string, state packageBefore,
+) (string, error) {
+	spec := state.exactPackage()
+	cmd := exec.Command("apt-get", "download", spec)
+	cmd.Dir = temp
+	cmd.Env = append(os.Environ(), "LC_ALL=C")
+	if err := run(cmd); err != nil {
+		msg := err.Error()
+		const missing = "Can't find a source to download version"
+		if !strings.Contains(msg, missing) &&
+			!strings.Contains(msg, "was not found") &&
+			!strings.Contains(msg, "404  Not Found") {
+			return "", fmt.Errorf("download %s: %w", spec, err)
+		}
+		if snapshots == "" {
+			snapshots = filepath.Join(temp, "indexes")
+		}
+		path, err := recoverUbuntuArchive(
+			snapshots, temp, base, state.Arch, state.Version,
+		)
+		if err != nil {
+			return "", fmt.Errorf("%s: %w", spec, err)
+		}
+		return path, nil
+	}
+	files, err := filepath.Glob(filepath.Join(temp, "*.deb"))
+	if err != nil || len(files) != 1 {
+		return "", fmt.Errorf("expected one recovery archive for %s", spec)
+	}
+	return files[0], nil
 }
 
 func matchesPackage(file, name, arch, version string) bool {
