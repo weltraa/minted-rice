@@ -31,6 +31,7 @@ var components = []component{
 		"Firefox chrome and portable preferences",
 		desktop(SetUpFirefox),
 	},
+	{"fastfetch", "Fastfetch system information tool", SetUpFastfetch},
 	{"tmux", "tmux from Mint's package repositories", SetUpTmux},
 	{
 		"vscode",
@@ -175,6 +176,9 @@ func RunCLI(args []string) error {
 			phase := "available"
 			if x := j.find(c.name); x != nil {
 				phase = x.Phase
+				if len(x.Kept) != 0 {
+					phase += " (kept: " + strings.Join(x.Kept, ", ") + ")"
+				}
 			}
 			fmt.Fprintf(out, "%-12s %s\n", c.name, phase)
 		}
@@ -214,6 +218,11 @@ func RunCLI(args []string) error {
 	w.StopSpinner()
 	if err != nil {
 		return err
+	}
+	if cmd == "apply" && selected["debloat"] {
+		if c := j.find("debloat"); c != nil && len(c.Kept) != 0 {
+			fmt.Fprintln(out, " -> Debloat kept:", strings.Join(c.Kept, ", "))
+		}
 	}
 	fmt.Fprintln(out, "✔ Success")
 	fmt.Fprintf(out, "✨ Done in %.2fs.\n", time.Since(start).Seconds())
