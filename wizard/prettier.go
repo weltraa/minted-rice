@@ -92,6 +92,9 @@ func SetCursor(env *Environment) error {
 		if err != nil {
 			return err
 		}
+		if err := setSetting(schema, "cursor-size", "50"); err != nil {
+			return err
+		}
 	}
 
 	defaultTheme := filepath.Join(icons, "default", "index.theme")
