@@ -1,0 +1,14 @@
+/*
+ *  gtk-dark.css
+ *  AeroAqua · GTK 3 · Dark
+ *
+ *  Copyright © 2026 weltraa. All rights reserved.
+ *  Licensed under the MIT License. See LICENSES/MIT.txt.
+ *  SPDX-License-Identifier: MIT
+ *
+ *  Loads the base stylesheet, then AeroAqua's glass controls
+ *  on top of it.
+ */
+
+@import url("base-dark.css");
+@import url("glass-dark.css");

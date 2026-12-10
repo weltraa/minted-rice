@@ -32,15 +32,18 @@
 
 ## About
 
-AeroAqua blends two classic looks: the glass of Windows Aero and the glossy
-gel of the Aqua user interface. Its artwork comes from two repositories of the
-[B00merang Project][b00merang-url]:
+AeroAqua is weltraa's own theme for Minted Rice. It blends the glass of
+Windows Aero with the glossy gel of the Aqua user interface, combining
+artwork by the [B00merang Project][b00merang-url] with stylesheets of its
+own. It comes in two parts:
 
 * **Icons**, in this folder: the Windows 7 folders and places from B00merang
   Artwork's [Windows-7][windows-7-url], a port of the Win2-7 Pack, taken at
   commit [`b1577ce`][windows-7-commit].
-* **Window buttons**, in the AeroAqua GTK theme: the Aqua close, minimize and
-  maximize buttons from [OS X Leopard][os-x-leopard-url].
+* **GTK theme**, in [`themes/AeroAqua`](../../themes/AeroAqua): Windows 7
+  controls and the Aqua window buttons of [OS X Leopard][os-x-leopard-url]
+  by the B00merang Project, under the GPL-3.0, with AeroAqua's own glass
+  stylesheets, under the MIT License.
 
 This icon theme only draws folders and places. Every other icon comes from
 the themes it inherits: Mint-Y-Sand, then Adwaita and hicolor.
@@ -64,7 +67,7 @@ The icons come from B00merang Artwork's Windows-7 repository, which doesn't
 publish a license, so they keep whatever terms their authors set. This
 folder's own files, `index.theme` and this README, are part of Minted Rice
 and distributed under its MIT License. See `LICENSE` at the root of the
-repository.
+repository. The GTK theme details its own licenses in its README.
 
 <p align='right'>(<a href='#readme-top'>back to top</a>)</p>
 

@@ -1,0 +1,573 @@
+/*
+ *  glass.css
+ *  AeroAqua · GTK 4
+ *
+ *  Copyright © 2026 weltraa. All rights reserved.
+ *  Licensed under the MIT License. See LICENSES/MIT.txt.
+ *  SPDX-License-Identifier: MIT
+ *
+ *  AeroAqua's own glass and silver controls,
+ *  drawn on top of base.css.
+ */
+
+@define-color aeroaqua_control_ink #193b52;
+
+@define-color aeroaqua_control_edge #8ba9b9;
+
+@define-color aeroaqua_focus #1378b4;
+
+@define-color aeroaqua_jelly #086396;
+
+@define-color aeroaqua_knob #d8e8ef;
+
+button {
+  border-radius: 6px;
+  border-color: @aeroaqua_control_edge;
+  background-color: #d7e5ed;
+  background-image: linear-gradient(to bottom, alpha(white, .96), alpha(white, .50) 46%,
+                                              alpha(white, .05) 50%, alpha(white, .36));
+  color: @aeroaqua_control_ink;
+  box-shadow: inset 0 1px white, inset 0 -1px alpha(white, .55), 0 1px 1px alpha(#244b60, .16);
+}
+
+button:hover {
+  border-color: #609bbb;
+  background-color: #b7dbed;
+  color: #133c54;
+}
+
+button:active,
+button:checked {
+  border-color: #316b8b;
+  background-color: @aeroaqua_jelly;
+  background-image: linear-gradient(to bottom, alpha(white, .17), transparent 48%, alpha(black, .06) 51%, alpha(white, .09));
+  color: white;
+  box-shadow: inset 0 1px 2px alpha(#163f58, .4);
+}
+
+button:disabled {
+  color: #677e8c;
+  background-color: #e5edf1;
+  background-image: none;
+  border-color: #bacbd4;
+  box-shadow: none;
+}
+
+button.flat,
+button.sidebar-button,
+button.link,
+button.link:visited {
+  background-image: none;
+  box-shadow: none;
+}
+
+button:focus-visible,
+checkbutton:focus-visible,
+switch:focus-visible,
+scale:focus-visible {
+  outline: 2px solid @aeroaqua_focus;
+  outline-offset: 1px;
+}
+
+button:checked:focus-visible,
+button.suggested-action:focus-visible,
+button.destructive-action:focus-visible {
+  outline-color: #68beee;
+}
+
+/* A band of light wraps the main actions. The background color tells
+   affirmative actions from destructive ones in every state. */
+
+button.suggested-action,
+button.default,
+headerbar button.suggested-action,
+.primary-toolbar button.suggested-action {
+  border-color: #075783;
+  background-color: @aeroaqua_jelly;
+  color: white;
+}
+
+button.destructive-action,
+headerbar button.destructive-action,
+.primary-toolbar button.destructive-action {
+  border-color: #923849;
+  background-color: #aa3e4e;
+  color: white;
+}
+
+button.default,
+button.suggested-action,
+button.destructive-action {
+  background-image: linear-gradient(to bottom, alpha(white, .43), alpha(white, .14) 44%,
+                                              alpha(white, .02) 49%, alpha(black, .09) 52%, alpha(white, .12));
+  box-shadow: inset 0 1px alpha(white, .75), inset 0 -1px alpha(white, .28), 0 1px 2px alpha(#204a65, .25);
+  text-shadow: 0 1px 1px alpha(black, .42);
+}
+
+button.suggested-action:hover,
+button.default:hover,
+headerbar button.suggested-action:hover,
+.primary-toolbar button.suggested-action:hover {
+  background-color: #096fa7;
+  color: white;
+}
+
+button.destructive-action:hover,
+headerbar button.destructive-action:hover,
+.primary-toolbar button.destructive-action:hover {
+  background-color: #b14653;
+  color: white;
+}
+
+button.default:active,
+button.suggested-action:active,
+button.suggested-action:checked,
+headerbar button.suggested-action:active,
+.primary-toolbar button.suggested-action:active {
+  background-color: #074e7a;
+}
+
+button.destructive-action:active,
+button.destructive-action:checked,
+headerbar button.destructive-action:active,
+.primary-toolbar button.destructive-action:active {
+  background-color: #893345;
+}
+
+button.default:disabled,
+button.suggested-action:disabled,
+button.destructive-action:disabled,
+headerbar button.suggested-action:disabled,
+headerbar button.destructive-action:disabled,
+.primary-toolbar button.suggested-action:disabled,
+.primary-toolbar button.destructive-action:disabled {
+  background-color: #e5edf1;
+  border-color: #bacbd4;
+  color: #677e8c;
+  background-image: none;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+/* Sunken fields, with a blue ring when focused. */
+
+entry {
+  border-radius: 5px;
+  border-color: @aeroaqua_control_edge;
+  background-color: #fcfeff;
+  box-shadow: inset 0 1px 2px alpha(#274b62, .17), 0 1px alpha(white, .8);
+  color: @aeroaqua_control_ink;
+}
+
+entry.search {
+ border-radius: 18px; 
+}
+
+entry:focus-within,
+headerbar entry:focus-within,
+.primary-toolbar entry:focus-within,
+headerbar .linked:not(.vertical) entry:focus-within,
+.primary-toolbar .linked:not(.vertical) entry:focus-within {
+  border-color: @aeroaqua_focus;
+  background-color: white;
+  color: @aeroaqua_control_ink;
+  box-shadow: inset 0 1px 2px alpha(#274b62, .11), 0 0 0 2px alpha(#319ee0, .32);
+}
+
+entry.error,
+entry.search-missing,
+entry.error:focus-within,
+entry.search-missing:focus-within {
+  color: #88283c;
+  background-color: #fff1f1;
+  border-color: #bb4b5e;
+}
+
+entry.warning,
+entry.warning:focus-within {
+  color: #764712;
+  background-color: #fff9e6;
+  border-color: #ad7828;
+}
+
+entry:disabled {
+  background-color: #e9eff3;
+  border-color: #bbcad2;
+  color: #667c88;
+  box-shadow: none;
+}
+
+entry.flat,
+entry.flat:focus-within {
+ box-shadow: none; 
+}
+
+/* Indicators are drawn at GTK's own resolution. */
+
+check,
+radio {
+  -gtk-icon-source: none;
+  min-width: 14px;
+  min-height: 14px;
+  border: 1px solid @aeroaqua_control_edge;
+  background-color: white;
+  background-image: linear-gradient(to bottom, #d7e5ec, white 52%, #f2f8fc);
+  box-shadow: 0 1px alpha(white, .8);
+  color: @aeroaqua_control_ink;
+}
+
+check {
+ border-radius: 4px; 
+}
+
+radio {
+ border-radius: 50%; 
+}
+
+check:checked,
+check:indeterminate,
+radio:checked,
+radio:indeterminate {
+  color: white;
+  border-color: #186a96;
+  background-color: @aeroaqua_jelly;
+  background-image: linear-gradient(to bottom, #70b3d9, #2584b7 45%, #08649a 51%, #137db2);
+  box-shadow: inset 0 1px alpha(white, .55), 0 1px alpha(white, .7);
+}
+
+check:checked {
+  -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
+}
+
+radio:checked {
+  -gtk-icon-source: radial-gradient(circle closest-side, white 0%, white 40%, transparent 54%);
+}
+
+check:indeterminate,
+radio:indeterminate {
+  -gtk-icon-source: -gtk-icontheme("list-remove-symbolic");
+}
+
+check:disabled,
+radio:disabled {
+ opacity: .55; 
+}
+
+switch {
+  min-width: 38px;
+  min-height: 18px;
+  padding: 1px;
+  border: 1px solid #8ba4b4;
+  border-radius: 18px;
+  background-color: #afc2ce;
+  background-image: linear-gradient(to bottom, alpha(#4c687d, .24), transparent 50%, alpha(white, .40));
+  background-size: auto;
+  box-shadow: inset 0 1px 2px alpha(#33566a, .24), 0 1px alpha(white, .72);
+}
+
+switch:checked {
+  border-color: #2377a1;
+  background-color: #248fbc;
+}
+
+switch slider {
+  min-width: 16px;
+  min-height: 16px;
+  border: 1px solid #829ead;
+  border-radius: 50%;
+  background-color: @aeroaqua_knob;
+  background-image: linear-gradient(to bottom, white, #eff7fa 44%, #ccdee7 53%, #edf7fb);
+  box-shadow: inset 0 1px white, 0 1px 2px alpha(#254858, .38);
+}
+
+switch:disabled {
+ opacity: .58; 
+}
+
+scale trough,
+progressbar trough {
+  border-radius: 6px;
+  background-color: #bbced8;
+  box-shadow: inset 0 1px 2px alpha(#325970, .35), 0 1px alpha(white, .8);
+}
+
+scale highlight,
+progressbar progress {
+  border-radius: 6px;
+  background-color: #197fb2;
+  background-image: linear-gradient(to bottom, #8ccfec, #48a7d2 43%, #197caf 53%, #319ac5);
+  box-shadow: inset 0 1px alpha(white, .5);
+}
+
+progressbar.vertical progress,
+scale.vertical highlight {
+  background-image: linear-gradient(to right, #8ccfec, #48a7d2 43%, #197caf 53%, #319ac5);
+}
+
+progressbar progress {
+ min-height: 5px; min-width: 5px; 
+}
+
+progressbar trough {
+ border-color: #8ea6b5; 
+}
+
+scale slider {
+  border-color: #7e9fb2;
+  background-color: @aeroaqua_knob;
+  background-image: linear-gradient(to bottom, white, #f1f7fa 42%, #c0d5e1 53%, #e5f1f7);
+  box-shadow: inset 0 1px white, 0 1px 2px alpha(#274a60, .34);
+}
+
+scale slider:hover,
+scale slider:active {
+ border-color: #297daa; 
+}
+
+scale slider:disabled,
+scale highlight:disabled,
+progressbar progress:disabled {
+ opacity: .55; 
+}
+
+scrollbar slider {
+  background-color: #97b4c4;
+  background-image: linear-gradient(to right, alpha(white, .55), transparent 54%, alpha(white, .18));
+}
+
+scrollbar.horizontal slider {
+  background-image: linear-gradient(to bottom, alpha(white, .55), transparent 54%, alpha(white, .18));
+}
+
+scrollbar slider:hover {
+ background-color: #5798ba; 
+}
+
+scrollbar slider:hover:active {
+ background-color: #2784b1; 
+}
+
+scrollbar slider:disabled {
+ background-image: none; 
+}
+
+/* Aqua buttons from B00merang-Project/OS-X-Leopard, gtk-3.20/assets. */
+
+windowcontrols > button.close,
+windowcontrols > button.minimize,
+windowcontrols > button.maximize {
+  min-width: 20px;
+  min-height: 20px;
+  border: none;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 20px 20px;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+
+/* Each PNG carries its own symbol. */
+
+windowcontrols > button.close > image,
+windowcontrols > button.minimize > image,
+windowcontrols > button.maximize > image {
+  opacity: 0;
+}
+
+windowcontrols > button.close {
+  background-image: url("../gtk-3.0/assets/aqua/close-normal.png");
+}
+
+windowcontrols > button.close:backdrop {
+  background-image: url("../gtk-3.0/assets/aqua/close-backdrop.png");
+}
+
+windowcontrols > button.close:hover {
+  background-image: url("../gtk-3.0/assets/aqua/close-hover.png");
+}
+
+windowcontrols > button.close:active {
+  background-image: url("../gtk-3.0/assets/aqua/close-active.png");
+}
+
+windowcontrols > button.minimize {
+  background-image: url("../gtk-3.0/assets/aqua/minimize-normal.png");
+}
+
+windowcontrols > button.minimize:backdrop {
+  background-image: url("../gtk-3.0/assets/aqua/minimize-backdrop.png");
+}
+
+windowcontrols > button.minimize:hover {
+  background-image: url("../gtk-3.0/assets/aqua/minimize-hover.png");
+}
+
+windowcontrols > button.minimize:active {
+  background-image: url("../gtk-3.0/assets/aqua/minimize-active.png");
+}
+
+windowcontrols > button.maximize {
+  background-image: url("../gtk-3.0/assets/aqua/maximize-normal.png");
+}
+
+windowcontrols > button.maximize:backdrop {
+  background-image: url("../gtk-3.0/assets/aqua/maximize-backdrop.png");
+}
+
+windowcontrols > button.maximize:hover {
+  background-image: url("../gtk-3.0/assets/aqua/maximize-hover.png");
+}
+
+windowcontrols > button.maximize:active {
+  background-image: url("../gtk-3.0/assets/aqua/maximize-active.png");
+}
+
+/* Window glass. The diagonal reflection stays on the header bar, so lists,
+ * text and secondary bars keep calm surfaces. */
+
+headerbar,
+.titlebar:not(headerbar) {
+  color: @theme_fg_color;
+  border-bottom-color: #7a9bab;
+  background-color: #c0dfed;
+  background-image:
+    linear-gradient(118deg, transparent 12%, rgba(255, 255, 255, 0.30) 13%,
+                    rgba(255, 255, 255, 0.07) 30%, transparent 30.5%),
+    linear-gradient(to bottom, #f6fcff 0%, #d9edf7 47%, #bddcea 50%, #d5ebef 100%);
+  box-shadow: inset 0 1px white, inset 0 -1px rgba(255, 255, 255, 0.62);
+}
+
+headerbar .title,
+.titlebar .title {
+  text-shadow: 0 1px rgba(255, 255, 255, 0.85);
+}
+
+headerbar:backdrop,
+.titlebar:not(headerbar):backdrop {
+  color: #526574;
+  background-image: linear-gradient(to bottom, #f4f7f9, #dce6eb);
+  border-bottom-color: #acbdc7;
+}
+
+headerbar.selection-mode,
+.titlebar.selection-mode:not(headerbar) {
+  color: white;
+  background-image: linear-gradient(to bottom, #286d98, #165780);
+  border-bottom-color: #084366;
+}
+
+.selection-mode .title {
+  text-shadow: 0 1px rgba(8, 50, 78, 0.7);
+}
+
+.primary-toolbar .inline-toolbar,
+.primary-toolbar:not(.libreoffice-toolbar),
+menubar {
+  color: @theme_fg_color;
+  background-color: #e6f0f5;
+  background-image: linear-gradient(to bottom, #f6fbfe, #e0edf3);
+  border-image: none;
+  border-bottom: 1px solid #abc2ce;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.8);
+}
+
+.primary-toolbar.selection-mode:not(.libreoffice-toolbar) {
+  color: white;
+  background-image: linear-gradient(to bottom, #286d98, #165780);
+}
+
+searchbar,
+actionbar,
+statusbar {
+  color: @theme_fg_color;
+  background-color: #e7eff4;
+  background-image: linear-gradient(to bottom, #f4f8fa, #e1ebf1);
+}
+
+/* Navigation and lists. In GTK 4, the file chooser uses GtkPlacesSidebar
+ * rows and apps mark their sidebars with .navigation-sidebar. */
+
+.sidebar,
+.navigation-sidebar,
+placessidebar.sidebar,
+filechooser placessidebar.sidebar list {
+  color: @theme_fg_color;
+  background-color: #dbeaf2;
+  background-image: linear-gradient(to bottom, #edf6fa, #dceaf1 55%, #d2e3ed);
+}
+
+.sidebar row:selected,
+.navigation-sidebar > row:selected,
+.sidebar row:selected:hover,
+filechooser placessidebar.sidebar list row.sidebar-row:selected,
+popover.menu modelbutton:hover,
+menubar > item:hover {
+  color: white;
+  background-color: @theme_selected_bg_color;
+  background-image: linear-gradient(to bottom, #2d77a6, #206a9c 48%, #165989 51%, #206b9c);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.28), inset 0 -1px rgba(5, 53, 88, 0.45);
+}
+
+treeview.view header button,
+columnview > header > button {
+  color: #344e5e;
+  border-color: #b6c8d2;
+  background-image: linear-gradient(to bottom, #f7fbfd, #e1eaf0);
+  box-shadow: inset 0 1px white;
+}
+
+treeview.view header button:hover,
+columnview > header > button:hover {
+  background-image: linear-gradient(to bottom, #effaff, #cce5f1);
+}
+
+/* Porcelain menus, and tabs with an enameled edge facing the content. */
+
+popover.background:not(.osd):not(.magnifier) > contents,
+popover.background:not(.osd):not(.magnifier) > arrow {
+  color: @theme_fg_color;
+  background-color: #f9fcfe;
+  border: 1px solid #a2b8c6;
+  border-radius: 5px;
+}
+
+popover.background:not(.osd):not(.magnifier) > contents {
+  box-shadow: 0 3px 9px rgba(30, 60, 79, 0.25), inset 0 1px white;
+}
+
+notebook > header {
+  background-color: #e2edf3;
+}
+
+notebook > header.top > tabs > tab {
+  border-radius: 5px 5px 0 0;
+}
+
+notebook > header.bottom > tabs > tab {
+  border-radius: 0 0 5px 5px;
+}
+
+notebook > header > tabs > tab:checked {
+  color: #194766;
+  background-color: #f5fafd;
+  background-image: linear-gradient(to bottom, white, #eff7fb);
+  border-color: #9bb8c7;
+}
+
+notebook > header.top > tabs > tab:checked {
+  box-shadow: inset 0 2px #438bb6;
+}
+
+notebook > header.bottom > tabs > tab:checked {
+  box-shadow: inset 0 -2px #438bb6;
+}
+
+notebook > header.left > tabs > tab:checked {
+  box-shadow: inset 2px 0 #438bb6;
+}
+
+notebook > header.right > tabs > tab:checked {
+  box-shadow: inset -2px 0 #438bb6;
+}

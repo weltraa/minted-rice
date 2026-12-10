@@ -27,9 +27,11 @@ created by **NOiiRE** ([@noiireism](https://x.com/noiireism)).
 
 ### AeroAqua
 
-Windows 7 folders and places, with the Aqua window buttons of Mac OS X
-Leopard, by the **B00merang Project**
-([B00merang-Project](https://github.com/B00merang-Project)).
+AeroAqua is Minted Rice's own theme, by weltraa. It combines artwork by the
+**B00merang Project** ([B00merang-Project](https://github.com/B00merang-Project))
+with stylesheets of its own: Windows 7 folders and places for its icons, and
+Windows 7 controls with the Aqua window buttons of Mac OS X Leopard for its
+GTK theme.
 
 <div align='center'>
   <img
@@ -48,8 +50,17 @@ Leopard, by the **B00merang Project**
   * GitHub: <https://github.com/B00merang-Project>
   * Website: <https://b00merang-project.github.io>
 * Sources:
-  * Windows 7: <https://github.com/B00merang-Artwork/Windows-7>
-  * OS X Leopard: <https://github.com/B00merang-Project/OS-X-Leopard>
+  * Windows 7 icons: <https://github.com/B00merang-Artwork/Windows-7>
+  * Windows 7 theme: <https://github.com/B00merang-Project/Windows-7>
+  * OS X Leopard theme: <https://github.com/B00merang-Project/OS-X-Leopard>
+
+**License / usage terms**
+
+> The Windows 7 and OS X Leopard themes are licensed under the GNU GPL,
+> version 3. The Windows 7 icons don't publish a license. AeroAqua's own
+> stylesheets are licensed under the MIT License, while those built on other
+> themes keep the GNU GPL. See the READMEs in `icons/AeroAqua` and
+> `themes/AeroAqua` for details.
 
 **Trademarks**
 
@@ -61,6 +72,20 @@ Leopard, by the **B00merang Project**
 > AeroAqua is an independent project. It is not affiliated with, sponsored by
 > or endorsed by Microsoft Corporation or Apple Inc. Its Windows 7 and Aqua
 > artwork recreates designs owned by those companies.
+
+## Themes
+
+### AeroAqua
+
+The GTK stylesheets of AeroAqua build on two upstream themes, recolored and
+kept under their licenses. Its glass controls on top of them are its own.
+
+* **Mint-L-Dark-Aqua**, for GTK 3, by **Linux Mint**
+  * Source: <https://github.com/linuxmint/mint-l-theme>
+  * License: GPL-3.0-or-later
+* **GTK's Default theme**, for GTK 4, by **The GTK Team**
+  * Source: <https://gitlab.gnome.org/GNOME/gtk>
+  * License: LGPL-2.1-or-later
 
 ## Wallpapers
 
