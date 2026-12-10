@@ -1,0 +1,26 @@
+style "aeroaqua" {
+  xthickness = 2
+  ythickness = 2
+  bg[NORMAL] = "#eaf2f7"
+  fg[NORMAL] = "#183346"
+  base[NORMAL] = "#ffffff"
+  text[NORMAL] = "#183346"
+  bg[PRELIGHT] = "#c7e4f2"
+  fg[PRELIGHT] = "#133c54"
+  bg[ACTIVE] = "#bdd5e1"
+  fg[ACTIVE] = "#183346"
+  bg[SELECTED] = "#17659a"
+  fg[SELECTED] = "#ffffff"
+  base[SELECTED] = "#17659a"
+  text[SELECTED] = "#ffffff"
+  bg[INSENSITIVE] = "#e5edf1"
+  fg[INSENSITIVE] = "#677e8c"
+  text[INSENSITIVE] = "#677e8c"
+  engine "murrine" {
+    roundness = 5
+    glazestyle = 1
+    gradient_shades = { 1.14, 1.04, 0.94, 1.02 }
+    contrast = 0.85
+  }
+}
+class "*" style "aeroaqua"
