@@ -40,7 +40,7 @@ func SetUpKitty(wiz *Wizard) error {
 		return err
 	}
 	// Cinnamon's compositor supplies the blur behind Kitty's windows.
-	const uuid = "kitty-glass@minted-rice"
+	const uuid = "kitty-glass@weltraa"
 	if err := linkExtension(&wiz.Env, uuid); err != nil {
 		return err
 	}

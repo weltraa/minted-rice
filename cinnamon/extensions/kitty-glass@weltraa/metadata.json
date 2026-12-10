@@ -1,0 +1,8 @@
+{
+  "uuid": "kitty-glass@weltraa",
+  "name": "Kitty Glass",
+  "author": "weltraa",
+  "description": "Frost the background behind Kitty terminal windows",
+  "url": "https://github.com/weltraa/minted-rice",
+  "cinnamon-version": ["6.6"]
+}
