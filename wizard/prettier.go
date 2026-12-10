@@ -32,6 +32,9 @@ func SetTheme(env *Environment) error {
 			return err
 		}
 	}
+	if _, err := prepareLoginWallpaper(env.RepoDir); err != nil {
+		return err
+	}
 	theme := filepath.Join(env.RepoDir, "themes", themeName)
 	icons := filepath.Join(env.RepoDir, "icons", themeName)
 	for _, path := range []string{
@@ -39,6 +42,8 @@ func SetTheme(env *Environment) error {
 		filepath.Join(theme, "gtk-2.0", "gtkrc"),
 		filepath.Join(theme, "gtk-3.0", "gtk.css"),
 		filepath.Join(theme, "gtk-3.24", "gtk.css"),
+		filepath.Join(theme, "gtk-3.24", "lock-screen.css"),
+		filepath.Join(theme, "gtk-3.24", "lock-background.jpg"),
 		filepath.Join(theme, "cinnamon", "cinnamon.css"),
 		filepath.Join(theme, "libadwaita-1.5", "base.css"),
 		filepath.Join(theme, "gtk-4.0", "gtk.css"),
@@ -100,7 +105,7 @@ func SetCursor(env *Environment) error {
 
 }
 
-// Cinnamon also uses the desktop wallpaper on the lock screen.
+// The AeroAqua theme supplies the lock screen background separately.
 func SetWallpaper(env *Environment) error {
 	path := filepath.Join(env.RepoDir, "wallpapers", wallpaper)
 	if _, err := os.Stat(path); err != nil {

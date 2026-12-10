@@ -31,21 +31,9 @@ const (
 
 func SetLoginScreen(wiz *Wizard) error {
 	dir := filepath.Join(wiz.Env.RepoDir, "dotfiles", "lightdm")
-	source, err := os.Open(
-		filepath.Join(wiz.Env.RepoDir, "wallpapers", loginWallpaper),
-	)
+	art := loginWallpaperPath(wiz.Env.RepoDir)
+	imageData, err := prepareLoginWallpaper(wiz.Env.RepoDir)
 	if err != nil {
-		return err
-	}
-	defer source.Close()
-	imageData, err := renderGreeterWallpaper(source)
-	if err != nil {
-		return err
-	}
-	art := filepath.Join(dir, "rendered", "login.jpg")
-	if err := writeRenderedAsset(
-		wiz.Env.RepoDir, art, imageData,
-	); err != nil {
 		return err
 	}
 	template, err := os.ReadFile(filepath.Join(dir, "slick-greeter.conf"))
@@ -91,6 +79,14 @@ func SetLoginScreen(wiz *Wizard) error {
 			return err
 		}
 	}
+	css, err := os.ReadFile(filepath.Join(dir, "gtk-3.0", "gtk.css"))
+	if err != nil {
+		return err
+	}
+	const gtk = "/usr/share/themes/Minted-Snow-Moon/gtk-3.0/gtk.css"
+	if err := installDesktopAsset(gtk, css); err != nil {
+		return err
+	}
 	// Root owns the copy so editing a home directory cannot change the
 	// commands or theme paths the greeter uses before login.
 	cache := "/usr/local/share/minted-rice/lightdm/slick-greeter.conf"
@@ -98,6 +94,23 @@ func SetLoginScreen(wiz *Wizard) error {
 		return err
 	}
 	return linkSystemAsset(cache, greeterConf)
+}
+
+func loginWallpaperPath(repo string) string {
+	return filepath.Join(repo, "dotfiles", "lightdm", "rendered", "login.jpg")
+}
+
+func prepareLoginWallpaper(repo string) ([]byte, error) {
+	source, err := os.Open(filepath.Join(repo, "wallpapers", loginWallpaper))
+	if err != nil {
+		return nil, err
+	}
+	defer source.Close()
+	data, err := renderGreeterWallpaper(source)
+	if err != nil {
+		return nil, err
+	}
+	return data, writeRenderedAsset(repo, loginWallpaperPath(repo), data)
 }
 
 func writeRenderedAsset(repo, path string, data []byte) error {
