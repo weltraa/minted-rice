@@ -1,0 +1,40 @@
+@import url("file:///usr/share/cinnamon/theme/cinnamon.css");
+
+#panel {
+  color: #ffffff;
+  background-color: #0c0c0c;
+  border-image: url("panel-gloss.svg") 1;
+  box-shadow: none;
+}
+#panel .grouped-window-list-item-box:focus,
+#panel .grouped-window-list-item-box:active,
+#panel .window-list-item-box:focus,
+#panel .applet-box:checked {
+  background-color: transparent;
+  border-color: #9da5ac;
+  box-shadow: none;
+}
+#panel .grouped-window-list-item-box:hover,
+#panel .window-list-item-box:hover,
+#panel .applet-box:hover {
+  background-color: #262626;
+  border-radius: 4px;
+}
+.appmenu-background .popup-menu-content,
+.menu-background .popup-menu-content {
+  color: #eaf2f7;
+  background-color: #233745;
+  border: 1px solid #7898a9;
+  border-radius: 8px;
+}
+.appmenu-sidebar, .menu-favorites-box {
+  background-color: #304b5c;
+  border-color: #69899a;
+}
+.appmenu-application-button-selected, .appmenu-category-button-selected,
+.menu-application-button-selected, .menu-category-button-selected {
+  color: white;
+  background-gradient-direction: vertical;
+  background-gradient-start: #47768e;
+  background-gradient-end: #204c67;
+}
