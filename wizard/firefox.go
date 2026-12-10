@@ -3,6 +3,7 @@ package wizard
 
 import (
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,9 +17,18 @@ import (
 )
 
 func SetUpFirefox(env *Environment) error {
-	source := filepath.Join(env.RepoDir, "dotfiles", "firefox")
-	for _, file := range []string{"user.js", "userChrome.css"} {
-		if _, err := os.Stat(filepath.Join(source, file)); err != nil {
+	source := filepath.Join(env.RepoDir, "firefox")
+	if err := renderFirefoxStylesheet(env.RepoDir, source); err != nil {
+		return err
+	}
+	files := []string{
+		"chrome/userChrome.css",
+		"chrome/userContent.css",
+		"user.js",
+	}
+	for _, file := range files {
+		src := filepath.Join(source, filepath.Base(file))
+		if _, err := os.Stat(src); err != nil {
 			return err
 		}
 	}
@@ -54,23 +64,41 @@ func SetUpFirefox(env *Environment) error {
 			); err != nil {
 				return err
 			}
-			if err := symlink(
-				filepath.Join(source, "userChrome.css"),
-				filepath.Join(
-					profile, "chrome", "userChrome.css",
-				),
-			); err != nil {
-				return err
+			for _, file := range files {
+				src := filepath.Join(source, filepath.Base(file))
+				dst := filepath.Join(profile, file)
+				if err := symlink(src, dst); err != nil {
+					return err
+				}
 			}
-			return symlink(
-				filepath.Join(source, "user.js"),
-				filepath.Join(profile, "user.js"),
-			)
+			return nil
 		}); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// Firefox Home can paint an embedded image from a user stylesheet. Local
+// file images may be blocked by the privileged content process.
+func renderFirefoxStylesheet(repo, source string) error {
+	template, err := os.ReadFile(filepath.Join(source, "userContent.css.in"))
+	if err != nil {
+		return err
+	}
+	logo, err := os.ReadFile(filepath.Join(
+		repo, "icons", "AeroAqua", "scalable", "apps", "firefox.svg",
+	))
+	if err != nil {
+		return err
+	}
+	rendered := strings.ReplaceAll(
+		string(template), "@FIREFOX_LOGO@",
+		base64.StdEncoding.EncodeToString(logo),
+	)
+	return writeRenderedAsset(
+		repo, filepath.Join(source, "userContent.css"), []byte(rendered),
+	)
 }
 
 // Firefox hashes the UTF-16 path /usr/lib/firefox with CityHash64.
@@ -217,7 +245,9 @@ func restoreFirefoxRegistry(a undoAction) error {
 	return writeFile(path, keep.String())
 }
 
-var prefLine = regexp.MustCompile(`^\s*user_pref\(\s*("(?:[^"\\]|\\.)*")\s*,`)
+var prefLine = regexp.MustCompile(
+	`(?m)^\s*user_pref\(\s*("(?:[^"\\]|\\.)*")\s*,`,
+)
 
 func prefName(line string) string {
 	match := prefLine.FindStringSubmatch(line)
@@ -237,10 +267,12 @@ func captureFirefoxPrefs(profile, source string) error {
 		return err
 	}
 	previous := map[string]string{}
-	for line := range strings.Lines(string(prefs)) {
-		if key := prefName(line); key != "" {
-			previous[key] = ""
+	for _, match := range prefLine.FindAllSubmatch(prefs, -1) {
+		var key string
+		if err := json.Unmarshal(match[1], &key); err != nil {
+			return err
 		}
+		previous[key] = ""
 	}
 	current, err := readFile(filepath.Join(profile, "prefs.js"))
 	if err != nil {

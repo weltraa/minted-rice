@@ -1,0 +1,18 @@
+/* Match Kitty's smoked glass on the built-in start pages. */
+@-moz-document url("about:home"), url("about:newtab") {
+  @media not (forced-colors: active) {
+    :root {
+      color-scheme: dark !important;
+      background: #10212e !important;
+    }
+
+    body, #root {
+      background: transparent !important;
+    }
+
+    .logo-and-wordmark .logo {
+      background-image: url("data:image/svg+xml;base64,@FIREFOX_LOGO@") !important;
+      background-size: contain !important;
+    }
+  }
+}
