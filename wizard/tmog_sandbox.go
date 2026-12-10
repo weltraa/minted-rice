@@ -110,13 +110,15 @@ func RunTMOG() error {
 	if _, err := filter.Seek(0, io.SeekStart); err != nil {
 		return err
 	}
-	ctx, cancel := signal.NotifyContext(
+	signals, stopSignals := signal.NotifyContext(
 		context.Background(),
 		os.Interrupt,
 		syscall.SIGTERM,
 		syscall.SIGHUP,
 	)
-	defer cancel()
+	defer stopSignals()
+	ctx, cancel := context.WithCancelCause(signals)
+	defer cancel(nil)
 	auth := filepath.Join(dir, "Xauthority")
 	displaySocket, closeDisplay, err := tmogPrivateDisplay(
 		ctx,
@@ -127,6 +129,11 @@ func RunTMOG() error {
 		return err
 	}
 	defer closeDisplay()
+	closeManager, err := tmogWindowManager(ctx, cancel, auth, displaySocket)
+	if err != nil {
+		return err
+	}
+	defer closeManager()
 
 	args := []string{
 		"--unshare-user", "--unshare-pid", "--unshare-net",
@@ -170,19 +177,57 @@ func RunTMOG() error {
 	cmd.Env = []string{"PATH=/usr/bin:/bin"}
 	cmd.ExtraFiles = []*os.File{app, filter, settings}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGKILL}
-	if err := cmd.Run(); err != nil && ctx.Err() == nil {
+	var appLog tmogDisplayLog
+	cmd.Stderr = &appLog
+	err = cmd.Run()
+	if cause := context.Cause(ctx); cause != nil {
+		if errors.Is(cause, context.Canceled) {
+			return nil
+		}
+		return cause
+	}
+	if err != nil {
 		return fmt.Errorf(
-			"TMOG could not run in its sandbox (user namespaces, seccomp and Qt 6 XCB support are required): %w",
-			err,
+			"TMOG could not run in its sandbox (user namespaces, seccomp and Qt 6 XCB support are required): %w %s",
+			err, strings.TrimSpace(string(appLog)),
 		)
 	}
 	return nil
 }
 
+// Leave room for Cinnamon's decorations and panel on any active monitor.
+func tmogScreenSize(ctx context.Context) string {
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "/usr/bin/xrandr", "--current")
+	list, err := cmd.Output()
+	if err != nil {
+		return "800x500"
+	}
+	width, height := 1100, 720
+	for line := range strings.Lines(string(list)) {
+		fields := strings.Fields(line)
+		if len(fields) < 3 || fields[1] != "connected" {
+			continue
+		}
+		geometry := fields[2]
+		if geometry == "primary" && len(fields) > 3 {
+			geometry = fields[3]
+		}
+		var w, h int
+		if n, _ := fmt.Sscanf(geometry, "%dx%d", &w, &h); n == 2 &&
+			w > 0 && h > 0 {
+			width = min(width, max(1, w*9/10))
+			height = min(height, max(1, h*9/10))
+		}
+	}
+	return fmt.Sprintf("%dx%d", width, height)
+}
+
 // Xephyr isolates the host's windows, keyboard events and clipboard from TMOG.
 func tmogPrivateDisplay(
 	ctx context.Context,
-	cancel context.CancelFunc,
+	cancel context.CancelCauseFunc,
 	auth string,
 ) (string, func(), error) {
 	// A separate network namespace keeps Xephyr offline even when a client
@@ -242,6 +287,11 @@ func tmogPrivateDisplay(
 		"--setenv", "XAUTHLOCALHOSTNAME", hostName,
 		"--setenv", "XAUTHORITY", "/auth/host",
 		"--setenv", "XEPHYR_NO_SHM", "1",
+		// Allocate the host framebuffer through Mesa, including on NVIDIA
+		// desktops. The nested client still has no GLX or GPU access.
+		"--setenv", "__GLX_VENDOR_LIBRARY_NAME", "mesa",
+		"--setenv", "LIBGL_ALWAYS_SOFTWARE", "true",
+		"--setenv", "LP_NUM_THREADS", "2",
 		"--setenv", "HOME", "/tmp", "--setenv", "PATH", "/usr/bin:/bin",
 		"--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
 		"--symlink", "usr/lib64", "/lib64",
@@ -280,8 +330,9 @@ func tmogPrivateDisplay(
 		"tcp",
 		"-noreset",
 		"-resizeable",
+		"-glamor",
 		"-screen",
-		"1100x720",
+		tmogScreenSize(ctx),
 		"-extension",
 		"MIT-SHM",
 		"-extension",
@@ -289,7 +340,7 @@ func tmogPrivateDisplay(
 		"-extension",
 		"XTEST",
 		"-title",
-		"TMOG — Local processes",
+		"TMOG - Local processes",
 	)
 	cmd := exec.CommandContext(ctx, "/usr/bin/bwrap", args...)
 	cmd.Env = []string{"PATH=/usr/bin:/bin"}
@@ -304,11 +355,18 @@ func tmogPrivateDisplay(
 	notify.Close()
 	done := make(chan struct{})
 	go func() {
-		cmd.Wait()
-		cancel()
+		err := cmd.Wait()
+		var exit *exec.ExitError
+		// Xephyr uses exit status 1 for WM_DELETE_WINDOW.
+		if err != nil && !(errors.As(err, &exit) && exit.ExitCode() == 1) {
+			cancel(fmt.Errorf("private display stopped: %w %s", err,
+				strings.TrimSpace(string(startup))))
+		} else {
+			cancel(nil)
+		}
 		close(done)
 	}()
-	stop := func() { cancel(); <-done }
+	stop := func() { cancel(nil); <-done }
 	if err := ready.SetReadDeadline(
 		time.Now().Add(15 * time.Second),
 	); err != nil {
@@ -330,6 +388,52 @@ func tmogPrivateDisplay(
 		return "", nil, errors.New("invalid private X display number")
 	}
 	return filepath.Join(sockets, fmt.Sprintf("X%d", n)), stop, nil
+}
+
+// Fit the client to the nested screen on map and on every RandR resize.
+// The window manager can see only the nested socket and cookie.
+func tmogWindowManager(
+	ctx context.Context, cancel context.CancelCauseFunc, auth, socket string,
+) (func(), error) {
+	cmd := exec.CommandContext(ctx, "/usr/bin/bwrap",
+		"--unshare-user", "--unshare-pid", "--unshare-net",
+		"--unshare-ipc", "--unshare-uts", "--disable-userns",
+		"--cap-drop", "ALL",
+		"--new-session", "--die-with-parent", "--clearenv",
+		"--setenv", "DISPLAY", ":0", "--setenv", "HOME", "/tmp",
+		"--setenv", "XAUTHORITY", "/auth/nested",
+		"--ro-bind", "/usr/lib/x86_64-linux-gnu", "/usr/lib/x86_64-linux-gnu",
+		"--ro-bind", "/usr/lib64", "/usr/lib64",
+		"--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+		"--ro-bind", "/usr/bin/matchbox-window-manager", "/wm",
+		"--ro-bind", "/usr/share/fonts", "/usr/share/fonts",
+		"--ro-bind", "/etc/fonts", "/etc/fonts",
+		"--ro-bind", "/usr/share/matchbox", "/usr/share/matchbox",
+		"--ro-bind", "/usr/share/themes/Default/matchbox",
+		"/usr/share/themes/Default/matchbox",
+		"--tmpfs", "/tmp", "--dev", "/dev",
+		"--ro-bind", auth, "/auth/nested",
+		"--ro-bind", socket, "/tmp/.X11-unix/X0",
+		"--remount-ro", "/", "--", "/wm",
+		"-use_titlebar", "no",
+	)
+	cmd.Env = []string{"PATH=/usr/bin:/bin"}
+	cmd.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGKILL}
+	var diagnostics tmogDisplayLog
+	cmd.Stdout, cmd.Stderr = &diagnostics, &diagnostics
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	done := make(chan struct{})
+	go func() {
+		err := cmd.Wait()
+		if ctx.Err() == nil {
+			cancel(fmt.Errorf("private window manager stopped (%v): %s",
+				err, strings.TrimSpace(string(diagnostics))))
+		}
+		close(done)
+	}()
+	return func() { cancel(nil); <-done }, nil
 }
 
 // Keep startup diagnostics bounded across a long Xephyr session.

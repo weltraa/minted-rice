@@ -68,7 +68,7 @@ func installTMOGPayload(wiz *Wizard) error {
 				tmogExecutable,
 			)
 		}
-		if err := verifyTMOGFile(
+		if err := verifyFileSHA256(
 			tmogExecutable, tmogBinarySHA256,
 		); err != nil {
 			return err
@@ -127,24 +127,8 @@ func publishTMOGFile(src, dst, mode string) error {
 	return nil
 }
 
-func verifyTMOGFile(path, want string) error {
-	f, err := os.Open(path)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-	digest := sha256.New()
-	if _, err := io.Copy(digest, f); err != nil {
-		return err
-	}
-	if fmt.Sprintf("%x", digest.Sum(nil)) != want {
-		return fmt.Errorf("SHA-256 mismatch for %s", path)
-	}
-	return nil
-}
-
 func unpackVerifiedTMOG(deb, dest string) error {
-	if err := verifyTMOGFile(deb, tmogDebSHA256); err != nil {
+	if err := verifyFileSHA256(deb, tmogDebSHA256); err != nil {
 		return err
 	}
 	// The verified data archive is 16 MiB. Extracting the binary directly
@@ -187,8 +171,8 @@ func unpackVerifiedTMOG(deb, dest string) error {
 func installTMOGRuntime(wiz *Wizard) error {
 	// Mark the runtime packages manual because dpkg has no record of TMOG.
 	packages := []string{
-		"bubblewrap", "xserver-xephyr",
-		"libqt6widgets6t64", "libqt6opengl6t64",
+		"bubblewrap", "xserver-xephyr", "matchbox-window-manager",
+		"libglx-mesa0", "libqt6widgets6t64", "libqt6opengl6t64",
 		"libqt6svg6", "qt6-qpa-plugins",
 	}
 	for _, pkg := range packages {
