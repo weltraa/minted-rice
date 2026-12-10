@@ -33,6 +33,7 @@ var components = []component{
 	},
 	{"fastfetch", "Fastfetch system information tool", SetUpFastfetch},
 	{"tmux", "tmux from Mint's package repositories", SetUpTmux},
+	{"valac", "Vala compiler from Mint's package repositories", SetUpValac},
 	{
 		"vscode",
 		"Visual Studio Code under /opt with APT updates",
@@ -207,6 +208,9 @@ func RunCLI(args []string) error {
 		}
 		if selected["debloat"] {
 			selected["nano"] = true
+		}
+		if selected["greeter"] && j.find("greeter") == nil {
+			selected["valac"] = true
 		}
 		err = j.apply(selected)
 	} else {

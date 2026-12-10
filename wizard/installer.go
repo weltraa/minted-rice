@@ -129,6 +129,23 @@ func SetUpTmux(wiz *Wizard) error {
 	return aptInstall("tmux", "--no-remove")
 }
 
+func SetUpValac(wiz *Wizard) error {
+	if installed("valac") {
+		auto, err := query("apt-mark", "showauto", "valac")
+		if err != nil {
+			return err
+		}
+		if strings.TrimSpace(auto) == "" {
+			return requirePackage("valac")
+		}
+	}
+	if err := wiz.askSudo(); err != nil {
+		return err
+	}
+	// An explicit install marks an existing dependency as manually installed.
+	return aptGet("install", "--no-upgrade", "--no-remove", "valac")
+}
+
 // Mint 22's Ubuntu package base does not include Fastfetch.
 func SetUpFastfetch(wiz *Wizard) error {
 	if installed("fastfetch") {
