@@ -1,9 +1,9 @@
 [Icon Theme]
 Name=AeroAqua
-Comment=Windows 7 folders and places for the AeroAqua theme
+Comment=Windows 7 places and the classic Firefox application icon
 Inherits=Mint-Y-Sand,Adwaita,hicolor
 Example=folder
-Directories=16x16/places,32x32/places,48x48/places,128x128/places
+Directories=16x16/places,32x32/places,48x48/places,128x128/places,scalable/apps
 
 [16x16/places]
 Context=Places
@@ -24,3 +24,10 @@ Type=Fixed
 Context=Places
 Size=128
 Type=Fixed
+
+[scalable/apps]
+Context=Applications
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable

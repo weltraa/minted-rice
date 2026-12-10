@@ -54,6 +54,10 @@ menu from `cinnamon`, and Muffin uses the window borders in `gtk-3.24`.
 Mint 22.3's native libadwaita apps read the light and dark styles in
 `libadwaita-1.5`.
 
+The companion desktop icon theme includes Mozilla Corporation's 2004 Firefox
+logo. Its SVG, source credit and license options are listed in
+[AeroAqua Icons](../../icons/AeroAqua).
+
 <p align='right'>(<a href='#readme-top'>back to top</a>)</p>
 
 ### Built On

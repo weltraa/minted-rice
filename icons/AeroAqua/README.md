@@ -11,8 +11,8 @@
   <h3>AeroAqua Icons</h3>
 
   <p>
-    Windows 7 folders and places for AeroAqua, a Cinnamon theme that blends
-    the Windows Aero look with the Aqua user interface of macOS.
+    Windows 7 folders and places and the 2004 Firefox application icon for
+    AeroAqua, a Cinnamon theme that blends Windows Aero with macOS Aqua.
     <br />
     <br />
     <a href='https://github.com/weltraa/minted-rice/issues/new?labels=bug'>
@@ -35,18 +35,20 @@
 AeroAqua is weltraa's own theme for Minted Rice. It blends the glass of
 Windows Aero with the glossy gel of the Aqua user interface, combining
 artwork by the [B00merang Project][b00merang-url] with stylesheets of its
-own. It comes in two parts:
+own.
 
-* **Icons**, in this folder: the Windows 7 folders and places from B00merang
-  Artwork's [Windows-7][windows-7-url], a port of the Win2-7 Pack, taken at
-  commit [`b1577ce`][windows-7-commit].
+* **Places icons** include Windows 7 folders from B00merang Artwork's
+  [Windows-7][windows-7-url], a port of the Win2-7 Pack, taken at commit
+  [`b1577ce`][windows-7-commit].
+* **Firefox application icon** uses Mozilla Corporation's 2004 logo, first
+  released with Firefox 1.0. The scalable artwork lives in
+  [scalable/apps/firefox.svg](scalable/apps/firefox.svg).
 * **GTK theme**, in [`themes/AeroAqua`](../../themes/AeroAqua): Windows 7
   controls and the Aqua window buttons of [OS X Leopard][os-x-leopard-url]
   by the B00merang Project, under the GPL-3.0, with AeroAqua's own glass
   stylesheets, under the MIT License.
 
-This icon theme only draws folders and places. Every other icon comes from
-the themes it inherits: Mint-Y-Sand, then Adwaita and hicolor.
+For other icons, AeroAqua inherits Mint-Y-Sand, then Adwaita and hicolor.
 
 <p align='right'>(<a href='#readme-top'>back to top</a>)</p>
 
@@ -59,15 +61,21 @@ the themes it inherits: Mint-Y-Sand, then Adwaita and hicolor.
 
 </div>
 
+The 2004 Firefox logo is by Mozilla Corporation, via
+[Wikimedia Commons][firefox-2004].
+
 <p align='right'>(<a href='#readme-top'>back to top</a>)</p>
 
 ## License
 
-The icons come from B00merang Artwork's Windows-7 repository, which doesn't
-publish a license, so they keep whatever terms their authors set. This
-folder's own files, `index.theme` and this README, are part of Minted Rice
-and distributed under its MIT License. See `LICENSE` at the root of the
-repository. The GTK theme details its own licenses in its README.
+B00merang Artwork's Windows-7 repository doesn't publish a license for its
+icons. Mozilla Corporation's Firefox logo is available under your choice of
+[MPL 1.1][mpl-11], [GPL 2.0 or later][gpl-20] or
+[LGPL 2.1 or later][lgpl-21].
+
+Minted Rice distributes `index.theme` and this README under its
+[MIT License](../../LICENSE). The GTK theme details its own licenses in
+its README.
 
 <p align='right'>(<a href='#readme-top'>back to top</a>)</p>
 
@@ -86,6 +94,10 @@ Aqua artwork recreates designs owned by Microsoft Corporation and Apple Inc.
 <p align='right'>(<a href='#readme-top'>back to top</a>)</p>
 
 [b00merang-url]: https://b00merang-project.github.io
+[firefox-2004]: https://commons.wikimedia.org/wiki/File:Mozilla_Firefox_logo_2004.svg
+[mpl-11]: https://www.mozilla.org/MPL/1.1/
+[gpl-20]: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+[lgpl-21]: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
 [windows-7-shield]:
   https://img.shields.io/badge/Windows_7-B00merang_Artwork-1C6FB5?style=for-the-badge&logo=github&logoColor=white
 [windows-7-url]: https://github.com/B00merang-Artwork/Windows-7

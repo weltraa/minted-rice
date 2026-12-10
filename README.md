@@ -37,11 +37,10 @@ created by **NOiiRE** ([@noiireism](https://x.com/noiireism)).
 
 ### AeroAqua
 
-AeroAqua is Minted Rice's own theme, by weltraa. It combines artwork by the
-**B00merang Project** ([B00merang-Project](https://github.com/B00merang-Project))
-with stylesheets of its own: Windows 7 folders and places for its icons, and
-Windows 7 controls with the Aqua window buttons of Mac OS X Leopard for its
-GTK theme.
+AeroAqua is Minted Rice's own theme, by weltraa. Its desktop icons include
+Windows 7 folders from the B00merang Project and Mozilla Corporation's 2004
+Firefox logo. Its GTK theme pairs Windows 7 controls with the Aqua window
+buttons of Mac OS X Leopard.
 
 <div align='center'>
   <img
@@ -50,24 +49,32 @@ GTK theme.
     alt='Windows 7 folder icon'
   >
   <img
+    src='./icons/AeroAqua/scalable/apps/firefox.svg'
+    width='128'
+    alt='Firefox 1.0 logo from 2004'
+  >
+  <img
     src='./themes/AeroAqua/gtk-3.0/assets/aqua/close-normal.png'
     width='40'
     alt='Aqua close button'
   >
 </div>
 
-* Artists: B00merang Project
+* B00merang Project
   * GitHub: <https://github.com/B00merang-Project>
   * Website: <https://b00merang-project.github.io>
 * Sources:
   * Windows 7 icons: <https://github.com/B00merang-Artwork/Windows-7>
   * Windows 7 theme: <https://github.com/B00merang-Project/Windows-7>
   * OS X Leopard theme: <https://github.com/B00merang-Project/OS-X-Leopard>
+  * 2004 Firefox logo by Mozilla Corporation, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mozilla_Firefox_logo_2004.svg)
 
 **License / usage terms**
 
 > The Windows 7 and OS X Leopard themes are licensed under the GNU GPL,
-> version 3. The Windows 7 icons don't publish a license. AeroAqua's own
+> version 3. The B00merang Windows 7 icon repository doesn't publish a
+> license. The Firefox logo is available under MPL 1.1, GPL 2.0 or later,
+> or LGPL 2.1 or later. AeroAqua's own
 > stylesheets are licensed under the MIT License, while those built on other
 > themes keep the GNU GPL. See the READMEs in `icons/AeroAqua` and
 > `themes/AeroAqua` for details.
