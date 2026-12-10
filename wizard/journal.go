@@ -130,13 +130,16 @@ func openJournal(w *Wizard, mutate bool) (*journal, error) {
 		j.close()
 		return nil, err
 	}
-	if err = json.Unmarshal(raw, j); err != nil || j.Version != 1 {
+	var saved journal
+	if err = json.Unmarshal(raw, &saved); err != nil || saved.Version != 1 ||
+		!filepath.IsAbs(saved.Repo) {
 		j.close()
 		return nil, fmt.Errorf(
 			"unreadable or unsupported journal at %s",
 			j.dir,
 		)
 	}
+	j.Changes, j.Repo = saved.Changes, saved.Repo
 	seenNames, seenIDs := map[string]bool{}, map[string]bool{}
 	for _, c := range j.Changes {
 		if c == nil || len(c.ID) != 26 ||

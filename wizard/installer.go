@@ -130,7 +130,8 @@ func SetUpTmux(wiz *Wizard) error {
 }
 
 func SetUpValac(wiz *Wizard) error {
-	if installed("valac") {
+	present := installed("valac")
+	if present {
 		auto, err := query("apt-mark", "showauto", "valac")
 		if err != nil {
 			return err
@@ -141,6 +142,9 @@ func SetUpValac(wiz *Wizard) error {
 	}
 	if err := wiz.askSudo(); err != nil {
 		return err
+	}
+	if !present {
+		return aptInstall("valac", "--no-upgrade", "--no-remove")
 	}
 	// An explicit install marks an existing dependency as manually installed.
 	return aptGet("install", "--no-upgrade", "--no-remove", "valac")

@@ -224,17 +224,18 @@ func restoreFirefoxRegistry(a undoAction) error {
 	if !removed {
 		return nil
 	}
-	if filepath.Base(path) == "profiles.ini" {
-		profile := filepath.Join(filepath.Dir(path), a.Value)
-		if entries, err := os.ReadDir(profile); err == nil &&
-			len(entries) > 0 {
-			logCmd(
-				[]string{
-					"kept Firefox profile data at",
-					profile,
-				},
-			)
+	// A profile first opened after apply can now contain the user's
+	// bookmarks and passwords. Keep it registered as well as on disk.
+	profile := filepath.Join(filepath.Dir(path), a.Value)
+	entries, err := os.ReadDir(profile)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	if len(entries) > 0 {
+		if filepath.Base(path) == "profiles.ini" {
+			logCmd([]string{"kept Firefox profile registered at", profile})
 		}
+		return nil
 	}
 	if !hasRegistration {
 		return os.Remove(path)

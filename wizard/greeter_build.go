@@ -16,18 +16,25 @@ const (
 		"7ae14fe1b53cadf9b4cf11fdcb953379"
 )
 
-// Build only the executable. Mint's package supplies the helpers, schemas,
-// translations and artwork under /usr for this exact version.
-func buildSlickGreeter(wiz *Wizard, dir string) (string, error) {
+func checkSlickGreeterVersion() error {
 	const format = "${db:Status-Eflag} ${db:Status-Status}\t${Version}"
 	state, err := query("dpkg-query", "-W", "-f="+format,
 		"slick-greeter")
 	if err != nil {
-		return "", fmt.Errorf("check installed Slick Greeter: %w", err)
+		return fmt.Errorf("check installed Slick Greeter: %w", err)
 	}
 	if state != "ok installed\t"+slickPackageVersion {
-		return "", fmt.Errorf("this layout requires Slick Greeter %s; found %s",
+		return fmt.Errorf("this layout requires Slick Greeter %s; found %s",
 			slickPackageVersion, state)
+	}
+	return nil
+}
+
+// Build only the executable. Mint's package supplies the helpers, schemas,
+// translations and artwork under /usr for this exact version.
+func buildSlickGreeter(wiz *Wizard, dir string) (string, error) {
+	if err := checkSlickGreeterVersion(); err != nil {
+		return "", err
 	}
 	archive := filepath.Join(dir, "slick-greeter.tar.gz")
 	if err := downloadVendorFile(slickSourceURL, archive); err != nil {

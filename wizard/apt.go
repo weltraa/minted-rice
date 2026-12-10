@@ -184,10 +184,12 @@ func ownedPaths(paths ...string) ([]string, error) {
 	}
 	var stdout, stderr bytes.Buffer
 	cmd := exec.Command("dpkg-query", append([]string{"-S"}, paths...)...)
+	// Missing ownership is an expected result; its diagnostic is translated.
+	cmd.Env = append(os.Environ(), "LC_ALL=C")
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	err := cmd.Run()
 
-	// dpkg-query exits nonzero for unowned paths.
+	// Exit 1 with a missing-path diagnostic is the expected partial result.
 	for line := range strings.Lines(stderr.String()) {
 		if !strings.HasPrefix(line, "dpkg-query: no path found") {
 			return nil, errors.New(
@@ -196,8 +198,9 @@ func ownedPaths(paths ...string) ([]string, error) {
 		}
 	}
 	var exitErr *exec.ExitError
-	if err != nil && !errors.As(err, &exitErr) {
-		return nil, err
+	if err != nil && (!errors.As(err, &exitErr) ||
+		exitErr.ExitCode() != 1 || stderr.Len() == 0) {
+		return nil, fmt.Errorf("query package ownership: %w", err)
 	}
 
 	var owned []string

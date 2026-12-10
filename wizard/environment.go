@@ -37,16 +37,23 @@ func resolveEnvironment(repo string) (Environment, error) {
 		if err != nil {
 			return Environment{}, err
 		}
-		for dir := cwd; dir != filepath.Dir(dir); dir =
-			filepath.Dir(dir) {
+		if self, err := os.Executable(); err == nil {
+			dir := filepath.Dir(self)
+			if filepath.Base(dir) == "bin" {
+				candidates = append(candidates, filepath.Dir(dir))
+			}
 			candidates = append(candidates, dir)
 		}
-		if self, err := os.Executable(); err == nil {
-			candidates = append(candidates, filepath.Dir(self))
+		for dir := cwd; dir != filepath.Dir(dir); dir = filepath.Dir(dir) {
+			candidates = append(candidates, dir)
 		}
-		candidates = append(candidates, filepath.Join(
-			home, "Desktop", "Projects", "minted-rice",
-		))
+		desktop, err := query("xdg-user-dir", "DESKTOP")
+		desktop = strings.TrimSpace(desktop)
+		if err != nil || !filepath.IsAbs(desktop) || desktop == home {
+			desktop = filepath.Join(home, "Desktop")
+		}
+		candidates = append(candidates,
+			filepath.Join(desktop, "Projects", "minted-rice"))
 	}
 	for _, dir := range candidates {
 		mod, err := os.ReadFile(filepath.Join(dir, "go.mod"))

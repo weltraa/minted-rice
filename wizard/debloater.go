@@ -41,6 +41,19 @@ var manifesto = []string{
 // Vim also ships xxd, a standalone hex-dump tool.
 var keepPackages = []string{"xxd"}
 
+// A distribution update can add a reverse dependency on a debloat target.
+// Retain the group if its removal would take the login or desktop with it.
+func requiredByDesktop(pkg string) bool {
+	name, _, _ := strings.Cut(pkg, ":")
+	switch name {
+	case "mint-meta-core", "mint-meta-cinnamon", "lightdm", "slick-greeter",
+		"cinnamon", "cinnamon-session", "cinnamon-screensaver", "muffin",
+		"nemo", "xserver-xorg-core", "network-manager", "sudo", "apt", "dpkg":
+		return true
+	}
+	return false
+}
+
 type trace struct {
 	packages []string // related packages built from other sources
 	procs    []string
@@ -236,8 +249,8 @@ replan:
 				return nil, fmt.Errorf("plan %s: %w", name, err)
 			}
 			changes := slices.Concat(s.packages, s.installs)
-			if name == "gnome-terminal" && len(s.packages) > 0 &&
-				!installed("kitty") {
+			if s.kept == "" && name == "gnome-terminal" &&
+				len(s.packages) > 0 && !installed("kitty") {
 				kitty, err := simulate("install", "--no-remove",
 					"--no-install-recommends", "kitty")
 				if err != nil {
@@ -309,6 +322,12 @@ func (apt *aptState) debloatStep(
 	s.packages = without(plan.removed, gone, apt.orphans)
 	s.installs = without(plan.installed, added)
 	slices.Sort(s.packages)
+	for _, pkg := range s.packages {
+		if requiredByDesktop(pkg) {
+			s.kept = "would remove desktop or system package " + pkg
+			break
+		}
+	}
 	return s, family, nil
 }
 

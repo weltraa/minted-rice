@@ -10,7 +10,6 @@ package wizard
 
 import (
 	"bytes"
-	"errors"
 	"fmt"
 	"os/exec"
 	"path/filepath"
@@ -88,21 +87,29 @@ func gsettings(args ...string) (string, error) {
 	}
 	logCmd(cmd.Args)
 
+	var diagnostic bytes.Buffer
+	cmd.Stderr = &diagnostic
 	output, err := cmd.Output()
 	if err != nil {
-		var exitErr *exec.ExitError
-		if errors.As(err, &exitErr) {
-			err = fmt.Errorf(
-				"%w: %s",
-				err,
-				bytes.TrimSpace(exitErr.Stderr),
-			)
-		}
 		return "", fmt.Errorf(
-			"gsettings %s: %w",
+			"gsettings %s: %w%s",
 			strings.Join(args, " "),
 			err,
+			lastLines(diagnostic.String()),
 		)
+	}
+	// gsettings can exit successfully when dconf cannot commit a write.
+	if args[0] == "set" {
+		actual, err := gsettings("get", args[1], args[2])
+		if err != nil {
+			return "", err
+		}
+		if actual != args[3] {
+			return "", fmt.Errorf(
+				"gsettings did not persist %s %s%s",
+				args[1], args[2], lastLines(diagnostic.String()),
+			)
+		}
 	}
 	return string(bytes.TrimSpace(output)), nil
 }

@@ -212,6 +212,9 @@ func RunCLI(args []string) error {
 			selected["nano"] = true
 		}
 		if selected["greeter"] && j.find("greeter") == nil {
+			if err := checkSlickGreeterVersion(); err != nil {
+				return err
+			}
 			selected["valac"] = true
 		}
 		err = j.apply(selected)

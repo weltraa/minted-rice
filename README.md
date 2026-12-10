@@ -4,6 +4,73 @@
   <h3>Minted Rice</h3>
 </div>
 
+## Install on a fresh Mint desktop
+
+The bundled wizard targets Linux Mint 22.3 Cinnamon on x86-64. Run it
+as your normal desktop user in a graphical session with internet access.
+The custom greeter requires Mint's `slick-greeter` package version
+`2.2.6+zena`. Check your installation with `dpkg-query -W slick-greeter`.
+
+Download `install.sh` from the revision you intend to use. For the published
+`master` branch, run:
+
+```sh
+wget -O install.sh https://raw.githubusercontent.com/weltraa/minted-rice/master/install.sh
+less install.sh
+bash install.sh
+```
+
+The script installs Git with APT if needed and clones the repository under
+`Projects/minted-rice` on the desktop configured by XDG. It prints the exact
+`cd` command. An existing checkout is reused at its current revision. Run the
+following commands from that checkout. Go is only needed to rebuild the CLI.
+
+```sh
+./bin/minted-rice-linux-amd64 list
+./bin/minted-rice-linux-amd64 status
+```
+
+Close Firefox before applying its component. On stock Mint, first run
+`./bin/minted-rice-linux-amd64 apply kitty`, then open Kitty and change back
+to the checkout. The debloat component can remove GNOME Terminal and prompts
+you to review the proposed package and configuration removals.
+
+```sh
+./bin/minted-rice-linux-amd64 apply all --boot-cache
+./bin/minted-rice-linux-amd64 status
+```
+
+To undo all recorded components, close Firefox and run
+`./bin/minted-rice-linux-amd64 undo all`. Keep the checkout and rollback
+journal in place. If undo reports a file edited after setup, review the path
+and use `undo all --save-edits` to preserve the changed version during undo.
+Git and the checkout belong to the bootstrap step and survive wizard undo.
+
+### Where files live
+
+| Destination | Contents |
+| --- | --- |
+| Desktop checkout | CLI, Go and Vala sources, wallpapers, icons, themes, fonts and templates. The wizard also renders desktop assets here. |
+| User home and XDG data/config directories | GTK/Cinnamon themes and icons, cursor and X resources, Inter fonts and Fontconfig, Cinnamon extensions, Kitty and Firefox links, Nano editor/launcher and MIME defaults, Nemo settings, TMOG launcher and preferences. Desktop settings also use dconf. |
+| `/opt/code`, `/opt/spotify` | VS Code and Spotify application payloads. Their package-managed paths under `/usr/share` link here. APT sources and signing keys live in system locations. Each application manages its own user profile after launch. |
+| `/opt/tmog` | The pinned free TMOG executable and the wizard's restricted launcher. The package and extracted file have separate SHA-256 pins, and the launcher verifies the executable again at startup. Updating those pins requires reviewing the new release. |
+| System package directories | Nano, Kitty, tmux, Fastfetch, Vala and dependencies, including greeter build tools and TMOG's isolated X display. The package manager installs each package's executables and supporting files. Nano can also change `/etc/environment` and the editor alternative. |
+| Login and boot directories | LightDM configuration under `/etc/lightdm`, the greeter under `/usr/local/libexec/minted-rice`, pre-login assets under `/usr/local/share/minted-rice` and `/usr/share`, and the Plymouth theme under `/usr/share/plymouth/themes/minted-cube`. Plymouth rebuilds the initramfs under `/boot`. |
+| Rollback state | `$XDG_STATE_HOME/minted-rice` (default `~/.local/state/minted-rice`) and privileged recovery material in `/var/lib/minted-rice`. Each Mint installation needs its own journal. |
+
+### Rebuild the bundled CLI
+
+From the repository root, build and commit the executable together with
+source changes. The distributed build uses Go 1.25.1 with the baseline
+x86-64 instruction set and no dynamic C library dependency.
+
+```sh
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 go build \
+  -trimpath -buildvcs=false -ldflags='-s -w' -o bin/minted-rice-linux-amd64 .
+```
+
+<p align='right'>(<a href='#readme-top'>back to top</a>)</p>
+
 ## Acknowledgments
 
 The visual assets bundled in this repository were created by their respective
