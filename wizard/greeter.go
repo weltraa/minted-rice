@@ -96,9 +96,29 @@ func SetLoginScreen(wiz *Wizard) error {
 	if err := installDesktopAsset(gtk, css); err != nil {
 		return err
 	}
+	const cacheDir = "/usr/local/share/minted-rice/lightdm"
+	fontDir := filepath.Join(wiz.Env.RepoDir, "font", "Inter")
+	for _, name := range []string{interRegularFile, "OFL.txt"} {
+		data, err := os.ReadFile(filepath.Join(fontDir, name))
+		if err != nil {
+			return err
+		}
+		if err := installDesktopAsset(
+			filepath.Join(cacheDir, "fonts", name), data,
+		); err != nil {
+			return err
+		}
+	}
+	fontConfig, err := os.ReadFile(filepath.Join(dir, "fonts.conf"))
+	if err != nil {
+		return err
+	}
+	if err := installDesktopAsset(cacheDir+"/fonts.conf", fontConfig); err != nil {
+		return err
+	}
 	// Root owns the copy so editing a home directory cannot change the
 	// commands or theme paths the greeter uses before login.
-	cache := "/usr/local/share/minted-rice/lightdm/slick-greeter.conf"
+	cache := cacheDir + "/slick-greeter.conf"
 	if err := installDesktopAsset(cache, []byte(updated)); err != nil {
 		return err
 	}

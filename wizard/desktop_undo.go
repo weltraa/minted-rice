@@ -13,6 +13,8 @@ import (
 
 func restoreDesktopAction(a undoAction) error {
 	switch a.Kind {
+	case "desktop-font-cache":
+		return refreshFontCache(a.Key)
 	case "desktop-initramfs":
 		return run(sudo("update-initramfs", "-u", "-k", "all"))
 	case "desktop-plymouth-candidate":

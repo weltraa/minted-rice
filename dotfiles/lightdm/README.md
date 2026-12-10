@@ -6,6 +6,11 @@ The date and clock sit above the account picture and password field on the
 active monitor. The background is a blurred copy of Snow Moon Morgana.
 LightDM handles authentication and starts the selected desktop session.
 
+The clock and login controls use [Inter](../../font/Inter/). The greeter
+component caches the upright variable font and its license alongside the
+login configuration for access before login. Its launcher adds this private
+font directory to the system Fontconfig configuration for the greeter process.
+
 ## Apply and undo
 
 From the repository root, run:

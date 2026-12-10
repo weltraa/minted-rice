@@ -26,6 +26,11 @@ window.csstage > overlay > widget > stack > image {
   font-weight: 600;
 }
 
+.csstage .trackname,
+.csstage .albumartist {
+  font-family: inherit;
+}
+
 .csstage .faceimage {
   border: 2px solid rgba(255, 255, 255, 0.70);
   border-radius: 50%;

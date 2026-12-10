@@ -9,6 +9,17 @@
 The visual assets bundled in this repository were created by their respective
 authors and are credited below. All rights remain with the original owners.
 
+**Inter** was designed by Rasmus Andersson and is maintained by the Inter
+Project Authors. Minted Rice includes the variable upright and italic fonts
+from Google Fonts under the SIL Open Font License 1.1.
+[Google Fonts specimen](https://fonts.google.com/specimen/Inter) ·
+[Bundled files and license](./font/Inter/)
+
+Run `go run . apply font` to use Inter for the Cinnamon desktop and GTK
+applications. Run `go run . undo font` to restore your previous settings.
+The [login screen](./dotfiles/lightdm/README.md) has its own setup because
+LightDM starts before your home directory is available.
+
 <p align='right'>(<a href='#readme-top'>back to top</a>)</p>
 
 ## Cursors

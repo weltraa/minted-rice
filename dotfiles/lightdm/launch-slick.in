@@ -1,4 +1,5 @@
 #!/bin/sh
+export FONTCONFIG_FILE=/usr/local/share/minted-rice/lightdm/fonts.conf
 # Use Mint's updated greeter until the layout is rebuilt for that release.
 build=/usr/local/libexec/minted-rice/minted-slick-greeter
 version=$(/usr/bin/dpkg-query -W -f='${Version}' slick-greeter)

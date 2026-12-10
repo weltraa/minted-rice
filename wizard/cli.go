@@ -43,6 +43,7 @@ var components = []component{
 	{"spotify", "Spotify under /opt with APT updates", SetUpSpotify},
 	{"tmog", "Free TMOG with offline process-only access", SetUpTMOG},
 	{"theme", "AeroAqua desktop theme and icons", desktop(SetTheme)},
+	{"font", "Inter desktop font and sans-serif defaults", desktop(SetFont)},
 	{"cursor", "Cinnamon, GTK and X11 cursor theme", desktop(SetCursor)},
 	{"wallpaper", "Cinnamon desktop wallpaper", desktop(SetWallpaper)},
 	{"greeter", "Slick Greeter login screen", SetLoginScreen},
