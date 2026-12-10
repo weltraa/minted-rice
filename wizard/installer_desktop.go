@@ -9,7 +9,9 @@
 package wizard
 
 import (
+	"crypto/sha256"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -89,7 +91,7 @@ func SetUpVSCode(wiz *Wizard) error {
 		if err := run(preseed); err != nil {
 			return err
 		}
-		if err := installDesktopDeb("code", arch, deb); err != nil {
+		if err := installVendorDeb("code", arch, deb); err != nil {
 			return err
 		}
 	}
@@ -158,7 +160,7 @@ func SetUpSpotify(wiz *Wizard) error {
 		return fmt.Errorf("expected one Spotify .deb in %s", dir)
 	}
 	deb = matches[0]
-	return installDesktopDeb("spotify-client", arch, deb)
+	return installVendorDeb("spotify-client", arch, deb)
 }
 
 // An interrupted install can leave a dpkg status entry without the binary.
@@ -454,7 +456,23 @@ func downloadVendorFile(url, path string) error {
 	)
 }
 
-func installDesktopDeb(pkg, arch, deb string) error {
+func verifyFileSHA256(path, want string) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	digest := sha256.New()
+	if _, err := io.Copy(digest, f); err != nil {
+		return err
+	}
+	if fmt.Sprintf("%x", digest.Sum(nil)) != want {
+		return fmt.Errorf("SHA-256 mismatch for %s", path)
+	}
+	return nil
+}
+
+func installVendorDeb(pkg, arch, deb string) error {
 	name, err := query("dpkg-deb", "-f", deb, "Package")
 	if err != nil {
 		return err

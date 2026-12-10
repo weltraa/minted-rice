@@ -9,6 +9,7 @@
 package wizard
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -126,4 +127,47 @@ func SetUpTmux(wiz *Wizard) error {
 		return err
 	}
 	return aptInstall("tmux", "--no-remove")
+}
+
+// Mint 22's Ubuntu package base does not include Fastfetch.
+func SetUpFastfetch(wiz *Wizard) error {
+	if installed("fastfetch") {
+		return nil
+	}
+	native, err := query("dpkg", "--print-architecture")
+	if err != nil {
+		return err
+	}
+	arch := strings.TrimSpace(native)
+	var asset, digest string
+	switch arch {
+	case "amd64":
+		asset = "amd64"
+		digest = "ed2680d98c2cf32e4f923c957ae5f825" +
+			"077b6e92f45c124d3447d4173086b6ce"
+	case "arm64":
+		asset = "aarch64"
+		digest = "b47def2577558128e13a0d3c9785d398" +
+			"fa40aca6939f054c8c95aa8d4f4e589d"
+	default:
+		return fmt.Errorf("unsupported Fastfetch architecture: %s", arch)
+	}
+	dir, cleanup, err := installerTempDir()
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+	deb := filepath.Join(dir, "fastfetch.deb")
+	const release = "https://github.com/fastfetch-cli/fastfetch/" +
+		"releases/download/2.72.0/fastfetch-linux-"
+	if err := downloadVendorFile(release+asset+".deb", deb); err != nil {
+		return err
+	}
+	if err := verifyFileSHA256(deb, digest); err != nil {
+		return err
+	}
+	if err := wiz.askSudo(); err != nil {
+		return err
+	}
+	return installVendorDeb("fastfetch", arch, deb)
 }
