@@ -368,7 +368,7 @@ windowcontrols > button.maximize {
   -gtk-icon-shadow: none;
 }
 
-/* Each PNG carries its own symbol. */
+/* The hover artwork supplies the glyph. */
 
 windowcontrols > button.close > image,
 windowcontrols > button.minimize > image,
@@ -378,10 +378,6 @@ windowcontrols > button.maximize > image {
 
 windowcontrols > button.close {
   background-image: url("../gtk-3.0/assets/aqua/close-normal.png");
-}
-
-windowcontrols > button.close:backdrop {
-  background-image: url("../gtk-3.0/assets/aqua/close-backdrop.png");
 }
 
 windowcontrols > button.close:hover {
@@ -396,10 +392,6 @@ windowcontrols > button.minimize {
   background-image: url("../gtk-3.0/assets/aqua/minimize-normal.png");
 }
 
-windowcontrols > button.minimize:backdrop {
-  background-image: url("../gtk-3.0/assets/aqua/minimize-backdrop.png");
-}
-
 windowcontrols > button.minimize:hover {
   background-image: url("../gtk-3.0/assets/aqua/minimize-hover.png");
 }
@@ -410,10 +402,6 @@ windowcontrols > button.minimize:active {
 
 windowcontrols > button.maximize {
   background-image: url("../gtk-3.0/assets/aqua/maximize-normal.png");
-}
-
-windowcontrols > button.maximize:backdrop {
-  background-image: url("../gtk-3.0/assets/aqua/maximize-backdrop.png");
 }
 
 windowcontrols > button.maximize:hover {

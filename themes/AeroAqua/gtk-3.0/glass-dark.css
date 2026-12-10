@@ -274,6 +274,8 @@ headerbar button.titlebutton.minimize, .titlebar button.titlebutton.minimize,
 headerbar button.titlebutton.maximize, .titlebar button.titlebutton.maximize {
   min-width: 20px;
   min-height: 20px;
+  /* Muffin paints its symbolic icon with the button's foreground. */
+  color: transparent;
   border: none;
   background-color: transparent;
   background-position: center;
@@ -284,7 +286,7 @@ headerbar button.titlebutton.maximize, .titlebar button.titlebutton.maximize {
   -gtk-icon-shadow: none;
 }
 
-/* Each PNG carries its own symbol. */
+/* The hover artwork supplies the glyph. */
 button.titlebutton.close image,
 button.titlebutton.minimize image,
 button.titlebutton.maximize image {
@@ -293,10 +295,6 @@ button.titlebutton.maximize image {
 
 headerbar button.titlebutton.close, .titlebar button.titlebutton.close {
   background-image: url("assets/aqua/close-normal.png");
-}
-
-headerbar button.titlebutton.close:backdrop, .titlebar button.titlebutton.close:backdrop {
-  background-image: url("assets/aqua/close-backdrop.png");
 }
 
 headerbar button.titlebutton.close:hover, .titlebar button.titlebutton.close:hover {
@@ -311,10 +309,6 @@ headerbar button.titlebutton.minimize, .titlebar button.titlebutton.minimize {
   background-image: url("assets/aqua/minimize-normal.png");
 }
 
-headerbar button.titlebutton.minimize:backdrop, .titlebar button.titlebutton.minimize:backdrop {
-  background-image: url("assets/aqua/minimize-backdrop.png");
-}
-
 headerbar button.titlebutton.minimize:hover, .titlebar button.titlebutton.minimize:hover {
   background-image: url("assets/aqua/minimize-hover.png");
 }
@@ -325,10 +319,6 @@ headerbar button.titlebutton.minimize:active, .titlebar button.titlebutton.minim
 
 headerbar button.titlebutton.maximize, .titlebar button.titlebutton.maximize {
   background-image: url("assets/aqua/maximize-normal.png");
-}
-
-headerbar button.titlebutton.maximize:backdrop, .titlebar button.titlebutton.maximize:backdrop {
-  background-image: url("assets/aqua/maximize-backdrop.png");
 }
 
 headerbar button.titlebutton.maximize:hover, .titlebar button.titlebutton.maximize:hover {
