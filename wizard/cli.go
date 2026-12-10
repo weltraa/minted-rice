@@ -20,6 +20,7 @@ func desktop(fn func(*Environment) error) func(*Wizard) error {
 
 var components = []component{
 	{"nano", "GNU nano, editor defaults and file associations", SetUpNano},
+	{"nemo", "Nemo desktop icon grid and alignment", desktop(SetUpNemo)},
 	{
 		"debloat",
 		"Remove the selected Mint applications and their settings",

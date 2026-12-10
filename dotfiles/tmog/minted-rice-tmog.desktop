@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TMOG Process Monitor
+Comment=View local processes in an offline session
+Exec=/opt/tmog/minted-rice-monitor
+TryExec=/opt/tmog/minted-rice-monitor
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;

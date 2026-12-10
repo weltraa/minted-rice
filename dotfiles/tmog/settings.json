@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 12,
+  "defaultPage": "processes",
+  "processTreeEnabled": "false",
+  "theme": "dark",
+  "displayMode": "blue",
+  "checkForUpdatesOnStart": false,
+  "autoUpdateOnStart": false
+}
