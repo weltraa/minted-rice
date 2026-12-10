@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Minted Slick Greeter
+Comment=Snow Moon Morgana login screen
+Exec=/usr/local/libexec/minted-rice/launch-slick
+Type=Application

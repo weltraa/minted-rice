@@ -52,6 +52,15 @@ func SetLoginScreen(wiz *Wizard) error {
 		)
 	}
 	updated := withGreeterSettings(conf, settings[1:])
+	build, cleanup, err := installerTempDir()
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+	binary, err := buildSlickGreeter(wiz, build)
+	if err != nil {
+		return err
+	}
 	if err := wiz.askSudo(); err != nil {
 		return err
 	}
@@ -93,7 +102,10 @@ func SetLoginScreen(wiz *Wizard) error {
 	if err := installDesktopAsset(cache, []byte(updated)); err != nil {
 		return err
 	}
-	return linkSystemAsset(cache, greeterConf)
+	if err := linkSystemAsset(cache, greeterConf); err != nil {
+		return err
+	}
+	return installGreeterSession(dir, binary)
 }
 
 func loginWallpaperPath(repo string) string {

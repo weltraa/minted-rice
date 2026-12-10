@@ -1,0 +1,8 @@
+#!/bin/sh
+# Use Mint's updated greeter until the layout is rebuilt for that release.
+build=/usr/local/libexec/minted-rice/minted-slick-greeter
+version=$(/usr/bin/dpkg-query -W -f='${Version}' slick-greeter)
+if [ "$version" = '@SLICK_PACKAGE_VERSION@' ] && [ -x "$build" ]; then
+    exec "$build" "$@"
+fi
+exec /usr/sbin/slick-greeter "$@"

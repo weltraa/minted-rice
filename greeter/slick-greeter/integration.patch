@@ -1,0 +1,218 @@
+--- a/src/background.vala
++++ b/src/background.vala
+@@ -608,9 +608,4 @@
+     public override void size_allocate (Gtk.Allocation allocation)
+     {
+-        if (!get_realized ())
+-        {
+-            return;
+-        }
+-
+         var resized = allocation.height != get_allocated_height () || allocation.width != get_allocated_width ();
+
+@@ -618,5 +613,5 @@
+
+         /* Regenerate backgrounds */
+-        if (resized)
++        if (get_realized () && resized)
+         {
+             debug ("Regenerating backgrounds");
+--- a/src/dash-box.vala
++++ b/src/dash-box.vala
+@@ -249,4 +249,7 @@
+     public override bool draw (Cairo.Context c)
+     {
++        if (orig is UserPromptBox && pushed == null)
++            return base.draw (c);
++
+         var width = get_allocated_width ();
+         var height = get_allocated_height ();
+--- a/src/greeter-list.vala
++++ b/src/greeter-list.vala
+@@ -121,10 +121,5 @@
+         get
+         {
+-            /* First, get grid row number as if menubar weren't there */
+-            var row = (MainWindow.MENUBAR_HEIGHT + get_allocated_height ()) / grid_size;
+-            row = row - DEFAULT_BOX_HEIGHT; /* and no default dash box */
+-            row = row / 2; /* and in the middle */
+-            /* Now calculate y pixel spot keeping in mind menubar's allocation */
+-            return row * grid_size - MainWindow.MENUBAR_HEIGHT;
++            return SnowMoon.prompt_y (get_allocated_height (), get_greeter_box_height (), BORDER, grid_size);
+         }
+     }
+--- a/src/main-window.vala
++++ b/src/main-window.vala
+@@ -30,4 +30,5 @@
+     private Background background;
+     private Gtk.Box login_box;
++    private SnowMoon.Clock? clock;
+     private Gtk.Box hbox;
+     private Gtk.Box content_box;
+@@ -63,26 +64,8 @@
+         background.add (login_box);
+
+-        /* Box for menubar shadow */
++        /* Retain the native system menus in the upper right. */
+         var menubox = new Gtk.EventBox ();
+-        var menualign = new Gtk.Alignment (0.0f, 0.0f, 1.0f, 0.0f);
+-        var shadow_path = Path.build_filename (Config.PKGDATADIR,
+-                                               "shadow.png", null);
+-        var shadow_style = "";
+-        if (FileUtils.test (shadow_path, FileTest.EXISTS))
+-        {
+-            shadow_style = "background-image: url('%s');background-repeat: repeat;".printf(shadow_path);
+-        }
+-        try
+-        {
+-            var style = new Gtk.CssProvider ();
+-            style.load_from_data ("* {background-color: transparent;%s}".printf(shadow_style), -1);
+-            var context = menubox.get_style_context ();
+-            context.add_provider (style,
+-                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+-        }
+-        catch (Error e)
+-        {
+-            debug ("Internal error loading menubox style: %s", e.message);
+-        }
++        var menualign = new Gtk.Alignment (1.0f, 0.0f, 0.0f, 0.0f);
++        menubox.visible_window = false;
+         menubox.set_size_request (-1, MENUBAR_HEIGHT);
+         menubox.show ();
+@@ -98,4 +81,11 @@
+         SlickGreeter.add_style_class (menubar);
+
++        if (UGSettings.get_boolean (UGSettings.KEY_SHOW_CLOCK))
++        {
++            clock = new SnowMoon.Clock (UGSettings.get_string (UGSettings.KEY_CLOCK_FORMAT));
++            login_box.pack_start (clock, false, false);
++            clock.show_all ();
++        }
++
+         content_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+         content_box.expand = true;
+@@ -172,5 +162,6 @@
+             monitors.append (new Monitor (800, 120, 640, 480));
+             background.set_monitors (monitors);
+-            move_to_monitor (monitors.nth_data (0));
++            primary_monitor = monitors.nth_data (0);
++            move_to_monitor (primary_monitor);
+             resize (background.width, background.height);
+         }
+@@ -343,4 +334,8 @@
+     private void move_to_monitor (Monitor monitor)
+     {
++        if (clock != null && (active_monitor == null || active_monitor.height != monitor.height))
++        {
++            clock.fit_monitor (monitor.height, MENUBAR_HEIGHT);
++        }
+         active_monitor = monitor;
+         login_box.set_size_request (monitor.width, monitor.height);
+--- a/src/menubar.vala
++++ b/src/menubar.vala
+@@ -162,10 +162,8 @@
+
+     private string default_theme_name;
+-    private string clock_format;
+     private Gtk.CheckMenuItem high_contrast_item;
+     private Pid keyboard_pid = 0;
+     private Pid reader_pid = 0;
+     private Gtk.CheckMenuItem onscreen_keyboard_item;
+-    private Gtk.Label clock_label;
+     private UPower.Daemon upowerd;
+     private Gtk.MenuItem power_menu_item;
+@@ -196,20 +194,4 @@
+         }
+
+-        if (UGSettings.get_boolean (UGSettings.KEY_SHOW_CLOCK))
+-        {
+-            clock_label = new Gtk.Label ("");
+-            var clock_fg = clock_label.get_style_context ().get_color (Gtk.StateFlags.NORMAL);
+-            clock_label.override_color (Gtk.StateFlags.INSENSITIVE, clock_fg);
+-            clock_label.show ();
+-            var item = new Gtk.MenuItem ();
+-            item.add (clock_label);
+-            item.sensitive = false;
+-            item.show ();
+-            append (item);
+-            clock_format = UGSettings.get_string (UGSettings.KEY_CLOCK_FORMAT);
+-            update_clock ();
+-            Timeout.add (1000, update_clock);
+-        }
+-
+         if (UGSettings.get_boolean (UGSettings.KEY_SHOW_POWER))
+         {
+@@ -386,12 +368,4 @@
+     }
+
+-    private bool update_clock ()
+-    {
+-        var current_time = new DateTime.now_local ();
+-        clock_label.set_label(current_time.format (clock_format));
+-        clock_label.set_tooltip_text (current_time.format ("%x"));
+-        return true;
+-    }
+-
+     private void close_pid (ref Pid pid)
+     {
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -28,4 +28,5 @@
+     'toggle-box.vala',
+     'slick-greeter.vala',
++    'snow_moon_layout.vala',
+     'user-avatar.vala',
+     'user-list.vala',
+--- a/src/prompt-box.vala
++++ b/src/prompt-box.vala
+@@ -256,4 +256,5 @@
+         name_grid.attach (option_button, COL_NAME_OPTIONS, ROW_NAME, 1, 1);
+
++        SnowMoon.arrange_heading (name_grid, avatar_image, name_label, align, option_button);
+         name_grid.show ();
+
+--- a/src/user-avatar.vala
++++ b/src/user-avatar.vala
+@@ -1,5 +1,5 @@
+ public class UserAvatar : CachedImage
+ {
+-    public const int AVATAR_SIZE = 32;
++    public const int AVATAR_SIZE = SnowMoon.AVATAR_SIZE;
+     public const int AVATAR_MARGIN = 6;
+
+@@ -31,5 +31,4 @@
+     private void setup_avatar()
+     {
+-        // Keep a fixed size of 32px for display
+         set_size_request(AVATAR_SIZE, AVATAR_SIZE);
+         margin_right = AVATAR_MARGIN;
+@@ -41,4 +40,6 @@
+     private void update_avatar()
+     {
++        int size = is_small ? SnowMoon.SMALL_AVATAR_SIZE : AVATAR_SIZE;
++        set_size_request (size, size);
+         if (avatar_path != null)
+         {
+@@ -49,1 +50,1 @@
+-                var pixel_size = AVATAR_SIZE * (scale_factor > 1 ? 2 : 1);
++                var pixel_size = size * scale_factor;
+@@ -89,15 +90,14 @@
+                 set_pixbuf(final_pixbuf);
+                 show();
++                return;
+             }
+             catch (Error e)
+             {
+                 warning("Failed to load avatar: %s", e.message);
+-                hide();
+             }
+         }
+-        else
+-        {
+-            hide();
+-        }
++
++        surface = SnowMoon.default_avatar (size, get_scale_factor ());
++        show ();
+     }
+ }

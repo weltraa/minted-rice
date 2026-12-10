@@ -57,6 +57,10 @@ func checkDesktopAssetParents(path string) error {
 // Snapshot bytes already read as the desktop user. Privileged installation
 // never follows a path supplied from a user-writable checkout.
 func installDesktopAsset(dest string, data []byte) error {
+	return installDesktopFile(dest, data, 0644)
+}
+
+func installDesktopFile(dest string, data []byte, mode os.FileMode) error {
 	if err := checkDesktopAssetParents(dest); err != nil {
 		return err
 	}
@@ -64,7 +68,7 @@ func installDesktopAsset(dest string, data []byte) error {
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	if info != nil && info.Mode().IsRegular() && trustedDesktopFile(info) {
+	if info != nil && info.Mode() == mode && trustedDesktopFile(info) {
 		current, err := os.ReadFile(dest)
 		if err != nil {
 			return err
@@ -81,7 +85,7 @@ func installDesktopAsset(dest string, data []byte) error {
 	}
 	stage := filepath.Join(filepath.Dir(dest), ".minted-rice-"+rand.Text())
 
-	cmd := sudo("install", "-m", "0644", "/dev/stdin", stage)
+	cmd := sudo("install", "-m", fmt.Sprintf("%04o", mode), "/dev/stdin", stage)
 	cmd.Stdin = bytes.NewReader(data)
 	err = run(cmd)
 	if err == nil {

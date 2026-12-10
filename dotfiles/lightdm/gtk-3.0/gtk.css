@@ -1,0 +1,57 @@
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+@define-color placeholder_text_color #eef4ff;
+
+#minted-date, #minted-time {
+  color: #eff7ff;
+  text-shadow: 0 2px 5px rgba(9, 18, 34, 0.72);
+  font-feature-settings: "tnum";
+}
+
+#minted-date {
+  font-weight: 600;
+}
+
+#minted-time {
+  font-weight: 700;
+}
+
+entry.lightdm {
+  min-height: 32px;
+  padding: 2px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 20px;
+  background-image: none;
+  background-color: rgba(26, 38, 56, 0.66);
+  color: white;
+  caret-color: white;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.12);
+}
+
+entry.lightdm:focus {
+  border-color: #c9deff;
+  box-shadow: inset 0 0 0 1px rgba(196, 221, 255, 0.66);
+}
+
+entry.lightdm selection {
+  background-color: #4779b6;
+  color: white;
+}
+
+menubar.lightdm > menuitem {
+  padding: 0 6px;
+  border-radius: 7px;
+  color: #f4f7fd;
+}
+
+menubar.lightdm > menuitem:disabled > label {
+  font-size: 15px;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  text-shadow: 0 1px 2px rgba(10, 16, 26, 0.68);
+}
+
+.option-button:hover, .option-button:focus {
+  border-radius: 50%;
+  background-color: rgba(225, 238, 255, 0.22);
+}
